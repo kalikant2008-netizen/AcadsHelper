@@ -1,0 +1,65 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { PinCourseButton } from "@/components/pin-course-button";
+import type { CourseWithCounts } from "@/types/archive";
+
+interface CourseCardProps {
+  course: CourseWithCounts;
+  compact?: boolean;
+}
+
+export function CourseCard({ course, compact = false }: CourseCardProps) {
+  const resourceSummary = [
+    `${course.pyqCount} ${course.pyqCount === 1 ? "paper" : "papers"}`,
+    `${course.chapterCount} ${course.chapterCount === 1 ? "unit" : "units"}`,
+    `${course.playbookCount} ${course.playbookCount === 1 ? "playbook" : "playbooks"}`,
+  ].join(" · ");
+
+  const metaSummary = [
+    course.code,
+    `${course.credits} credits`,
+    course.category,
+    ...course.branches,
+  ].join(" · ");
+
+  return (
+    <article
+      id={course.code.toLowerCase()}
+      className={`group flex flex-col justify-between rounded-xl border border-[#e5e7eb] bg-white transition-colors hover:border-[#d1d5db] hover:bg-[#f8fafc]/60 ${
+        compact ? "p-4" : "p-5"
+      }`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <Link href={`/courses/${course.code}`} className="min-w-0 flex-1">
+          <h3 className="font-sans text-[16px] leading-snug font-semibold text-[#111827] transition-colors group-hover:text-[#2563eb]">
+            {course.title}
+          </h3>
+          <p className="mt-1 text-[13px] text-[#6b7280]">{metaSummary}</p>
+        </Link>
+
+        <PinCourseButton
+          courseCode={course.code}
+          courseTitle={course.title}
+          variant="icon"
+        />
+      </div>
+
+      <div
+        className={`flex items-center justify-between gap-3 border-t border-[#e5e7eb] ${
+          compact ? "mt-3 pt-2.5" : "mt-4 pt-3"
+        }`}
+      >
+        <p className="text-[13px] text-[#6b7280]">{resourceSummary}</p>
+        <Link
+          href={`/courses/${course.code}`}
+          aria-label={`Open ${course.code} ${course.title}`}
+          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#4b5563] transition-colors group-hover:text-[#2563eb]"
+        >
+          <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+        </Link>
+      </div>
+    </article>
+  );
+}

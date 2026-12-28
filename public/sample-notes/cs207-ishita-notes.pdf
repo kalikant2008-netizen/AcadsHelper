@@ -1,0 +1,39 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
+4 0 obj << /Length 725 >> stream
+BT
+/F1 16 Tf
+54 748 Td
+18 TL
+(CS207 Notes - Proof Patterns for Discrete Math Exams) Tj T*
+/F1 11 Tf
+16 TL
+(Course: Discrete Mathematics) Tj T*
+(Author: Ishita Sen \(Batch '27\)) Tj T*
+(Status: Verified Playbook Notes) Tj T*
+0 -10 Td
+(--------------------------------------------------------------------) Tj T*
+(Key Exam Takeaways:) Tj T*
+( ) Tj T*
+(1. Dr. Kulkarni deducts marks for skipped quantifiers in induction base cases.) Tj T*
+(2. Keep a one-page sheet of standard generating function identities for fast revision.) Tj T*
+(3. Solve the 2023 and 2024 Hasse diagram and equivalence relation questions back to back.) Tj T*
+( ) Tj T*
+(Note: Replace this seed PDF with full student notes in Phase 4 \(Supabase\).) Tj T*
+ET
+endstream endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001017 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+1087
+%%EOF
