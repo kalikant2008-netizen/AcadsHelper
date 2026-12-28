@@ -11,6 +11,7 @@ import { CourseHubTabs } from "@/components/course-hub-tabs";
 import { PinCourseButton } from "@/components/pin-course-button";
 
 export const revalidate = 60;
+export const dynamicParams = true;
 
 interface CourseHubPageProps {
   params: Promise<{ code: string }>;

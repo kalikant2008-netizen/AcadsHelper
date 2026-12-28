@@ -34,11 +34,12 @@ interface CourseRow {
   id: string;
   code: string;
   title: string;
-  branches: string[] | null;
+  branches?: string[] | null;
+  branch?: string | null;
   semester: number;
   credits: number;
-  ltp: string;
-  category: string;
+  ltp?: string | null;
+  category?: string | null;
 }
 
 interface ProfessorRow {
@@ -211,8 +212,12 @@ function normalizeVideoFormat(value: string): VideoFormat {
 
 function mapCourse(row: CourseRow): Course {
   const branches = Array.isArray(row.branches)
-    ? row.branches.filter((b): b is string => typeof b === "string" && b.trim().length > 0)
-    : [];
+    ? row.branches.filter(
+        (b): b is string => typeof b === "string" && b.trim().length > 0
+      )
+    : typeof row.branch === "string" && row.branch.trim().length > 0
+      ? [row.branch.trim()]
+      : [];
 
   return {
     id: row.id,
@@ -221,8 +226,8 @@ function mapCourse(row: CourseRow): Course {
     branches,
     semester: Number(row.semester),
     credits: Number(row.credits),
-    ltp: row.ltp,
-    category: normalizeCategory(row.category),
+    ltp: row.ltp ?? "",
+    category: normalizeCategory(row.category ?? "Core"),
   };
 }
 
@@ -518,15 +523,23 @@ export async function getCoursesWithCounts(): Promise<CourseWithCounts[]> {
   }
 }
 
+function safeDecodeCode(raw: string): string {
+  try {
+    return decodeURIComponent(raw).trim();
+  } catch {
+    return raw.trim();
+  }
+}
+
 export async function getCourseHubByCode(
   code: string
 ): Promise<CourseHubData | null> {
-  const normalized = code.trim().toUpperCase();
-  if (!normalized) return null;
+  const lookupCode = safeDecodeCode(code);
+  if (!lookupCode) return null;
 
   if (!isSupabaseConfigured || !supabase) {
     warnFallbackOnce("course-hub", "Missing Supabase env variables");
-    const course = getMockCourseByCode(normalized);
+    const course = getMockCourseByCode(lookupCode);
     if (!course) return null;
     const pyqs = getMockPyqsByCourse(course.code);
     const videos = getMockVideosByCourse(course.code);
@@ -543,50 +556,19 @@ export async function getCourseHubByCode(
     };
   }
 
+  let courseRow: CourseRow | null = null;
   try {
-    const [courseRes, pyqsRes, videosRes, playbooksRes, profsRes] =
-      await Promise.all([
-        supabase
-          .from("courses")
-          .select(COURSE_COLUMNS)
-          .eq("code", normalized)
-          .maybeSingle(),
-        supabase
-          .from("pyq_papers")
-          .select(PYQ_COLUMNS)
-          .eq("course_code", normalized)
-          .eq("status", "approved")
-          .order("year", { ascending: false }),
-        supabase
-          .from("chapter_videos")
-          .select(VIDEO_COLUMNS)
-          .eq("course_code", normalized)
-          .eq("status", "approved")
-          .order("unit_number", { ascending: true }),
-        supabase
-          .from("topper_playbooks")
-          .select(PLAYBOOK_COLUMNS)
-          .eq("course_code", normalized)
-          .eq("status", "approved"),
-        supabase
-          .from("professors")
-          .select(PROFESSOR_COLUMNS)
-          .order("name", { ascending: true }),
-      ]);
+    const { data, error } = await supabase
+      .from("courses")
+      .select("*")
+      .ilike("code", lookupCode)
+      .maybeSingle();
 
-    const firstError =
-      courseRes.error ??
-      pyqsRes.error ??
-      videosRes.error ??
-      playbooksRes.error ??
-      profsRes.error;
-
-    if (firstError) {
-      warnFallbackOnce(
-        `supabase-course-hub-error:${firstError.code ?? "unknown"}`,
-        firstError.message
+    if (error) {
+      console.error(
+        `[archive-service] courses lookup failed for "${lookupCode}" (${error.code ?? "unknown"}): ${error.message}`
       );
-      const fallbackCourse = getMockCourseByCode(normalized);
+      const fallbackCourse = getMockCourseByCode(lookupCode);
       if (!fallbackCourse) return null;
       const pyqs = getMockPyqsByCourse(fallbackCourse.code);
       const videos = getMockVideosByCourse(fallbackCourse.code);
@@ -603,50 +585,13 @@ export async function getCourseHubByCode(
       };
     }
 
-    if (!courseRes.data) {
-      return null;
-    }
-
-    const course = mapCourse(courseRes.data as CourseRow);
-    const allProfessors = ((profsRes.data ?? []) as ProfessorRow[]).map(
-      mapProfessor
-    );
-    const courseCodeById = new Map([[course.id, course.code]]);
-    const professorNameById = new Map(allProfessors.map((p) => [p.id, p.name]));
-
-    const pyqs = ((pyqsRes.data ?? []) as PyqPaperRow[])
-      .filter(isApprovedRow)
-      .map((row) => mapPyq(row, courseCodeById, professorNameById));
-
-    const videos = ((videosRes.data ?? []) as ChapterVideoRow[])
-      .filter(isApprovedRow)
-      .map((row) => mapVideo(row, courseCodeById));
-
-    const playbooks = ((playbooksRes.data ?? []) as TopperPlaybookRow[])
-      .filter(isApprovedRow)
-      .map((row) => mapPlaybook(row, courseCodeById));
-
-    const profIds = new Set(pyqs.map((p) => p.professorId).filter(Boolean));
-    const professors = allProfessors.filter((p) => profIds.has(p.id));
-    const years = Array.from(new Set(pyqs.map((p) => p.year))).sort(
-      (a, b) => b - a
-    );
-
-    return {
-      course,
-      pyqs,
-      videos,
-      playbooks,
-      professors,
-      years,
-      unitGroups: groupVideosByUnit(videos),
-    };
+    courseRow = (data as CourseRow | null) ?? null;
   } catch (err) {
-    warnFallbackOnce(
-      "supabase-course-hub-exception",
-      err instanceof Error ? err.message : "Unexpected read failure"
+    console.error(
+      `[archive-service] courses lookup threw for "${lookupCode}":`,
+      err instanceof Error ? err.message : err
     );
-    const fallbackCourse = getMockCourseByCode(normalized);
+    const fallbackCourse = getMockCourseByCode(lookupCode);
     if (!fallbackCourse) return null;
     const pyqs = getMockPyqsByCourse(fallbackCourse.code);
     const videos = getMockVideosByCourse(fallbackCourse.code);
@@ -662,6 +607,96 @@ export async function getCourseHubByCode(
       unitGroups: getMockGroupedVideosByCourse(fallbackCourse.code),
     };
   }
+
+  // Only return null when the courses query genuinely returns no matching row.
+  if (!courseRow) {
+    return null;
+  }
+
+  const course = mapCourse(courseRow);
+  const canonicalCode = course.code;
+
+  const [pyqsRes, videosRes, playbooksRes, profsRes] = await Promise.all([
+    supabase
+      .from("pyq_papers")
+      .select("*")
+      .eq("course_code", canonicalCode)
+      .eq("status", "approved")
+      .order("year", { ascending: false }),
+    supabase
+      .from("chapter_videos")
+      .select("*")
+      .eq("course_code", canonicalCode)
+      .eq("status", "approved")
+      .order("unit_number", { ascending: true }),
+    supabase
+      .from("topper_playbooks")
+      .select("*")
+      .eq("course_code", canonicalCode)
+      .eq("status", "approved"),
+    supabase.from("professors").select("*").order("name", { ascending: true }),
+  ]);
+
+  if (pyqsRes.error) {
+    console.error(
+      `[archive-service] pyq_papers query failed for "${canonicalCode}" (${pyqsRes.error.code ?? "unknown"}): ${pyqsRes.error.message}`
+    );
+  }
+  if (videosRes.error) {
+    console.error(
+      `[archive-service] chapter_videos query failed for "${canonicalCode}" (${videosRes.error.code ?? "unknown"}): ${videosRes.error.message}`
+    );
+  }
+  if (playbooksRes.error) {
+    console.error(
+      `[archive-service] topper_playbooks query failed for "${canonicalCode}" (${playbooksRes.error.code ?? "unknown"}): ${playbooksRes.error.message}`
+    );
+  }
+  if (profsRes.error) {
+    console.error(
+      `[archive-service] professors query failed for "${canonicalCode}" (${profsRes.error.code ?? "unknown"}): ${profsRes.error.message}`
+    );
+  }
+
+  const allProfessors = profsRes.error
+    ? []
+    : ((profsRes.data ?? []) as ProfessorRow[]).map(mapProfessor);
+  const courseCodeById = new Map([[course.id, course.code]]);
+  const professorNameById = new Map(allProfessors.map((p) => [p.id, p.name]));
+
+  const pyqs = pyqsRes.error
+    ? []
+    : ((pyqsRes.data ?? []) as PyqPaperRow[])
+        .filter(isApprovedRow)
+        .map((row) => mapPyq(row, courseCodeById, professorNameById));
+
+  const videos = videosRes.error
+    ? []
+    : ((videosRes.data ?? []) as ChapterVideoRow[])
+        .filter(isApprovedRow)
+        .map((row) => mapVideo(row, courseCodeById));
+
+  const playbooks = playbooksRes.error
+    ? []
+    : ((playbooksRes.data ?? []) as TopperPlaybookRow[])
+        .filter(isApprovedRow)
+        .map((row) => mapPlaybook(row, courseCodeById));
+
+  const profIds = new Set(pyqs.map((p) => p.professorId).filter(Boolean));
+  const professors = allProfessors.filter((p) => profIds.has(p.id));
+  const years = Array.from(new Set(pyqs.map((p) => p.year))).sort(
+    (a, b) => b - a
+  );
+
+  return {
+    course,
+    pyqs,
+    videos,
+    playbooks,
+    professors,
+    years,
+    unitGroups: groupVideosByUnit(videos),
+  };
 }
 
 export async function getAllApprovedPyqs(): Promise<PyqPaper[]> {
