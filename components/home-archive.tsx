@@ -78,18 +78,21 @@ export function HomeArchive({
   }, [selectedSemester, selectedBranch, defaultSem, defaultBranch]);
 
   return (
-    <div className="bg-white">
-      {/* Soft blue atmospheric hero band */}
+    <div className="bg-white dark:bg-[#0b0f17]">
+      {/* Soft blue atmospheric hero band (restrained navy wash in dark mode) */}
       <section className="hero-wash">
         <div className="mx-auto max-w-[1200px] px-4 pt-12 pb-12 sm:px-6 sm:pt-16 sm:pb-16 lg:px-8">
           <div className="max-w-2xl space-y-5">
-            <h1 className="font-display text-[38px] leading-[1.1] font-bold tracking-[-0.025em] text-[#111827] sm:text-[48px] lg:text-[52px]">
+            <h1 className="font-display text-[38px] leading-[1.1] font-bold tracking-[-0.025em] text-[#111827] sm:text-[48px] lg:text-[52px] dark:text-[#f3f4f6]">
               Every past paper,
               <br />
-              before <span className="text-[#2563eb]">exam night.</span>
+              before{" "}
+              <span className="text-[#2563eb] dark:text-[#60a5fa]">
+                exam night.
+              </span>
             </h1>
 
-            <p className="max-w-xl text-[17px] leading-[1.55] text-[#4b5563]">
+            <p className="max-w-xl text-[17px] leading-[1.55] text-[#4b5563] dark:text-[#cbd5e1]">
               Professor-wise PYQs, chapter playlists, and senior notes for our
               campus — organized by course so you don&apos;t dig through Drive
               folders at 1 AM.
@@ -109,7 +112,7 @@ export function HomeArchive({
               </Link>
               <Link
                 href="/pyqs"
-                className="inline-flex h-10 items-center rounded-lg border border-[#d1d5db] bg-white px-4 text-[14px] font-medium text-[#111827] transition-colors hover:bg-[#f8fafc]"
+                className="inline-flex h-10 items-center rounded-lg border border-[#d1d5db] bg-white px-4 text-[14px] font-medium text-[#111827] transition-colors hover:bg-[#f8fafc] dark:border-[#334155] dark:bg-[#111827] dark:text-[#f3f4f6] dark:hover:bg-[#1f2937]"
               >
                 All PYQs
               </Link>
@@ -118,28 +121,28 @@ export function HomeArchive({
         </div>
       </section>
 
-      {/* Main directory on pure white canvas */}
+      {/* Main directory */}
       <div className="mx-auto max-w-[1200px] space-y-12 px-4 pt-4 pb-16 sm:px-6 lg:px-8">
         {/* Pinned courses strip (shown when student has pinned courses) */}
         {hydrated && pinnedCourses.length > 0 && (
           <section className="space-y-3" aria-label="Your pinned courses">
-            <h2 className="font-display text-[15px] font-semibold text-[#111827]">
+            <h2 className="font-display text-[15px] font-semibold text-[#111827] dark:text-[#f3f4f6]">
               Your pinned courses
             </h2>
             <div className="no-scrollbar flex flex-nowrap gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-3">
               {pinnedCourses.map((course) => (
                 <div
                   key={course.id}
-                  className="flex min-w-[260px] shrink-0 items-center justify-between gap-3 rounded-xl border border-[#e5e7eb] bg-white px-4 py-3 transition-colors hover:border-[#d1d5db] hover:bg-[#f8fafc] sm:min-w-0"
+                  className="flex min-w-[260px] shrink-0 items-center justify-between gap-3 rounded-xl border border-[#e5e7eb] bg-white px-4 py-3 transition-colors hover:border-[#d1d5db] hover:bg-[#f8fafc] sm:min-w-0 dark:border-[#1f2937] dark:bg-[#111827] dark:hover:border-[#334155] dark:hover:bg-[#161e2e]"
                 >
                   <Link
                     href={`/courses/${course.code}`}
                     className="min-w-0 flex-1"
                   >
-                    <p className="truncate text-[14px] font-semibold text-[#111827]">
+                    <p className="truncate text-[14px] font-semibold text-[#111827] dark:text-[#f3f4f6]">
                       {course.title}
                     </p>
-                    <p className="mt-0.5 text-[12px] text-[#6b7280]">
+                    <p className="mt-0.5 text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
                       {course.code} · Sem {course.semester} · {course.credits}{" "}
                       credits
                     </p>
@@ -149,7 +152,7 @@ export function HomeArchive({
                     onClick={() => unpin(course.code)}
                     aria-label={`Unpin ${course.code}`}
                     title={`Unpin ${course.code}`}
-                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#6b7280] transition-colors hover:bg-[#e5e7eb]/60 hover:text-[#111827]"
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#6b7280] transition-colors hover:bg-[#e5e7eb]/60 hover:text-[#111827] dark:text-[#9ca3af] dark:hover:bg-[#1f2937] dark:hover:text-[#f3f4f6]"
                   >
                     <X className="h-3.5 w-3.5" strokeWidth={1.75} />
                   </button>
@@ -159,13 +162,13 @@ export function HomeArchive({
           </section>
         )}
 
-        {/* Courses section (ExamGOAL two-column header + open hairline rows) */}
+        {/* Courses section */}
         <section className="space-y-6" aria-label="Course directory">
           <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-            <h2 className="font-display text-[28px] leading-tight font-bold tracking-[-0.02em] text-[#111827]">
+            <h2 className="font-display text-[28px] leading-tight font-bold tracking-[-0.02em] text-[#111827] dark:text-[#f3f4f6]">
               {sectionTitle}
             </h2>
-            <p className="max-w-md text-[15px] text-[#4b5563]">
+            <p className="max-w-md text-[15px] text-[#4b5563] dark:text-[#9ca3af]">
               Pick a subject for professor-wise papers, unit playlists, and
               notes.
             </p>
@@ -179,8 +182,8 @@ export function HomeArchive({
               aria-pressed={selectedBranch === "ALL"}
               className={`shrink-0 rounded-lg border px-3 py-1.5 text-[13px] transition-colors ${
                 selectedBranch === "ALL"
-                  ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8]"
-                  : "border-[#e5e7eb] bg-white font-normal text-[#4b5563] hover:bg-[#f8fafc] hover:text-[#111827]"
+                  ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8] dark:border-[#3b82f6] dark:bg-[#172554] dark:text-[#93c5fd]"
+                  : "border-[#e5e7eb] bg-white font-normal text-[#4b5563] hover:bg-[#f8fafc] hover:text-[#111827] dark:border-[#1f2937] dark:bg-[#111827] dark:text-[#cbd5e1] dark:hover:bg-[#1f2937] dark:hover:text-[#f3f4f6]"
               }`}
             >
               All branches
@@ -195,8 +198,8 @@ export function HomeArchive({
                   aria-pressed={active}
                   className={`shrink-0 rounded-lg border px-3 py-1.5 text-[13px] transition-colors ${
                     active
-                      ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8]"
-                      : "border-[#e5e7eb] bg-white font-normal text-[#4b5563] hover:bg-[#f8fafc] hover:text-[#111827]"
+                      ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8] dark:border-[#3b82f6] dark:bg-[#172554] dark:text-[#93c5fd]"
+                      : "border-[#e5e7eb] bg-white font-normal text-[#4b5563] hover:bg-[#f8fafc] hover:text-[#111827] dark:border-[#1f2937] dark:bg-[#111827] dark:text-[#cbd5e1] dark:hover:bg-[#1f2937] dark:hover:text-[#f3f4f6]"
                   }`}
                 >
                   {branch}
@@ -206,7 +209,7 @@ export function HomeArchive({
 
             <span
               aria-hidden="true"
-              className="mx-1 h-4 w-px shrink-0 bg-[#e5e7eb]"
+              className="mx-1 h-4 w-px shrink-0 bg-[#e5e7eb] dark:bg-[#1f2937]"
             />
 
             <button
@@ -215,8 +218,8 @@ export function HomeArchive({
               aria-pressed={selectedSemester === "ALL"}
               className={`shrink-0 rounded-lg border px-3 py-1.5 text-[13px] transition-colors ${
                 selectedSemester === "ALL"
-                  ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8]"
-                  : "border-[#e5e7eb] bg-white font-normal text-[#4b5563] hover:bg-[#f8fafc] hover:text-[#111827]"
+                  ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8] dark:border-[#3b82f6] dark:bg-[#172554] dark:text-[#93c5fd]"
+                  : "border-[#e5e7eb] bg-white font-normal text-[#4b5563] hover:bg-[#f8fafc] hover:text-[#111827] dark:border-[#1f2937] dark:bg-[#111827] dark:text-[#cbd5e1] dark:hover:bg-[#1f2937] dark:hover:text-[#f3f4f6]"
               }`}
             >
               All semesters
@@ -231,8 +234,8 @@ export function HomeArchive({
                   aria-pressed={active}
                   className={`shrink-0 rounded-lg border px-3 py-1.5 text-[13px] transition-colors ${
                     active
-                      ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8]"
-                      : "border-[#e5e7eb] bg-white font-normal text-[#4b5563] hover:bg-[#f8fafc] hover:text-[#111827]"
+                      ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8] dark:border-[#3b82f6] dark:bg-[#172554] dark:text-[#93c5fd]"
+                      : "border-[#e5e7eb] bg-white font-normal text-[#4b5563] hover:bg-[#f8fafc] hover:text-[#111827] dark:border-[#1f2937] dark:bg-[#111827] dark:text-[#cbd5e1] dark:hover:bg-[#1f2937] dark:hover:text-[#f3f4f6]"
                   }`}
                 >
                   Sem {sem}
@@ -243,8 +246,8 @@ export function HomeArchive({
 
           {/* Open hairline-separated course rows */}
           {filteredCourses.length === 0 ? (
-            <div className="rounded-xl border border-[#e5e7eb] bg-[#f8fafc] px-6 py-10 text-center">
-              <p className="text-[14px] text-[#4b5563]">
+            <div className="rounded-xl border border-[#e5e7eb] bg-[#f8fafc] px-6 py-10 text-center dark:border-[#1f2937] dark:bg-[#111827]">
+              <p className="text-[14px] text-[#4b5563] dark:text-[#cbd5e1]">
                 No courses match that branch and semester yet.
               </p>
               <button
@@ -253,13 +256,13 @@ export function HomeArchive({
                   setSelectedBranch("ALL");
                   setSelectedSemester("ALL");
                 }}
-                className="mt-3 rounded-lg border border-[#d1d5db] bg-white px-4 py-2 text-[13px] font-medium text-[#111827] transition-colors hover:bg-[#f8fafc]"
+                className="mt-3 rounded-lg border border-[#d1d5db] bg-white px-4 py-2 text-[13px] font-medium text-[#111827] transition-colors hover:bg-[#f8fafc] dark:border-[#334155] dark:bg-[#0b0f17] dark:text-[#f3f4f6] dark:hover:bg-[#1f2937]"
               >
                 Clear filters
               </button>
             </div>
           ) : (
-            <div className="divide-y divide-[#e5e7eb] border-y border-[#e5e7eb]">
+            <div className="divide-y divide-[#e5e7eb] border-y border-[#e5e7eb] dark:divide-[#1f2937] dark:border-[#1f2937]">
               {filteredCourses.map((course) => {
                 const counts = [
                   `${course.pyqCount} ${course.pyqCount === 1 ? "paper" : "papers"}`,
@@ -277,20 +280,22 @@ export function HomeArchive({
                 return (
                   <div
                     key={course.id}
-                    className="group flex flex-col gap-3 px-2 py-5 transition-colors hover:bg-[#f8fafc] sm:flex-row sm:items-center sm:justify-between sm:px-3"
+                    className="group flex flex-col gap-3 px-2 py-5 transition-colors hover:bg-[#f8fafc] sm:flex-row sm:items-center sm:justify-between sm:px-3 dark:hover:bg-[#111827]"
                   >
                     <Link
                       href={`/courses/${course.code}`}
                       className="min-w-0 flex-1 space-y-1"
                     >
-                      <h3 className="text-[16px] font-semibold text-[#111827] transition-colors group-hover:text-[#2563eb]">
+                      <h3 className="text-[16px] font-semibold text-[#111827] transition-colors group-hover:text-[#2563eb] dark:text-[#f3f4f6] dark:group-hover:text-[#60a5fa]">
                         {course.title}
                       </h3>
-                      <p className="text-[13px] text-[#6b7280]">{meta}</p>
+                      <p className="text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
+                        {meta}
+                      </p>
                     </Link>
 
                     <div className="flex items-center justify-between gap-4 sm:justify-end">
-                      <span className="text-[13px] text-[#6b7280]">
+                      <span className="text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
                         {counts}
                       </span>
                       <div className="flex items-center gap-2">
@@ -302,7 +307,7 @@ export function HomeArchive({
                         <Link
                           href={`/courses/${course.code}`}
                           aria-label={`Open ${course.code} ${course.title}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#4b5563] transition-colors group-hover:text-[#2563eb]"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#4b5563] transition-colors group-hover:text-[#2563eb] dark:text-[#9ca3af] dark:group-hover:text-[#60a5fa]"
                         >
                           <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
                         </Link>
@@ -317,7 +322,7 @@ export function HomeArchive({
           <div className="flex justify-end">
             <Link
               href="/courses"
-              className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#2563eb] transition-colors hover:text-[#1d4ed8]"
+              className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#2563eb] transition-colors hover:text-[#1d4ed8] dark:text-[#60a5fa] dark:hover:text-[#93c5fd]"
             >
               <span>View all courses</span>
               <ArrowRight className="h-4 w-4" strokeWidth={1.75} />

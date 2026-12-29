@@ -124,18 +124,18 @@ export function CourseHubTabs({
       {/* Course Header card with integrated slim approach strip */}
       {course && (
         <section
-          className="overflow-hidden rounded-xl border border-[#e5e7eb] bg-[#f8fafc]"
+          className="overflow-hidden rounded-xl border border-[#e5e7eb] bg-[#f8fafc] dark:border-[#1f2937] dark:bg-[#111827]"
           aria-label="Course summary"
         >
           <div className="flex flex-col gap-5 p-6 sm:flex-row sm:items-start sm:justify-between">
             <div className="space-y-2">
-              <p className="text-[13px] font-medium text-[#6b7280]">
+              <p className="text-[13px] font-medium text-[#6b7280] dark:text-[#9ca3af]">
                 {metaLine}
               </p>
-              <h1 className="font-display text-[30px] leading-tight font-bold tracking-[-0.02em] text-[#111827] sm:text-[34px]">
+              <h1 className="font-display text-[30px] leading-tight font-bold tracking-[-0.02em] text-[#111827] sm:text-[34px] dark:text-[#f3f4f6]">
                 {course.title}
               </h1>
-              <p className="text-[14px] text-[#4b5563]">
+              <p className="text-[14px] text-[#4b5563] dark:text-[#cbd5e1]">
                 {papers.length} {papers.length === 1 ? "paper" : "papers"} ·{" "}
                 {unitGroups.length} {unitGroups.length === 1 ? "unit" : "units"}{" "}
                 · {playbooks.length}{" "}
@@ -152,18 +152,20 @@ export function CourseHubTabs({
           </div>
 
           {approachGuide && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e5e7eb] bg-white px-6 py-3">
-              <p className="text-[13px] text-[#4b5563]">
-                <span className="font-medium text-[#111827]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e5e7eb] bg-white px-6 py-3 dark:border-[#1f2937] dark:bg-[#0b0f17]/70">
+              <p className="text-[13px] text-[#4b5563] dark:text-[#cbd5e1]">
+                <span className="font-medium text-[#111827] dark:text-[#f3f4f6]">
                   {approachGuide.difficulty}
                 </span>
-                <span className="mx-2 text-[#d1d5db]">·</span>
+                <span className="mx-2 text-[#d1d5db] dark:text-[#334155]">
+                  ·
+                </span>
                 <span>{approachGuide.primarySource}</span>
               </p>
               <button
                 type="button"
                 onClick={() => handleTabChange("playbooks", true)}
-                className="inline-flex items-center gap-1 text-[13px] font-medium text-[#2563eb] transition-colors hover:text-[#1d4ed8]"
+                className="inline-flex items-center gap-1 text-[13px] font-medium text-[#2563eb] transition-colors hover:text-[#1d4ed8] dark:text-[#60a5fa] dark:hover:text-[#93c5fd]"
               >
                 <span>Read senior approach</span>
                 <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -178,7 +180,7 @@ export function CourseHubTabs({
         <div
           role="tablist"
           aria-label="Course sections"
-          className="no-scrollbar flex flex-nowrap items-center gap-6 overflow-x-auto border-b border-[#e5e7eb]"
+          className="no-scrollbar flex flex-nowrap items-center gap-6 overflow-x-auto border-b border-[#e5e7eb] dark:border-[#1f2937]"
         >
           {tabs.map((tab) => {
             const isActive = activeTab === tab.key;
@@ -191,14 +193,16 @@ export function CourseHubTabs({
                 onClick={() => handleTabChange(tab.key)}
                 className={`-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 pb-3 text-[14px] transition-colors ${
                   isActive
-                    ? "border-[#2563eb] font-semibold text-[#2563eb]"
-                    : "border-transparent font-medium text-[#4b5563] hover:text-[#111827]"
+                    ? "border-[#2563eb] font-semibold text-[#2563eb] dark:border-[#60a5fa] dark:text-[#60a5fa]"
+                    : "border-transparent font-medium text-[#4b5563] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
                 }`}
               >
                 <span>{tab.label}</span>
                 <span
                   className={`text-[13px] font-normal ${
-                    isActive ? "text-[#2563eb]/80" : "text-[#6b7280]"
+                    isActive
+                      ? "text-[#2563eb]/80 dark:text-[#60a5fa]/80"
+                      : "text-[#6b7280] dark:text-[#9ca3af]"
                   }`}
                 >
                   {tab.count}
@@ -235,7 +239,7 @@ export function CourseHubTabs({
             {approachGuide ? (
               <CourseApproachCard guide={approachGuide} />
             ) : (
-              <p className="text-[14px] text-[#6b7280]">
+              <p className="text-[14px] text-[#6b7280] dark:text-[#9ca3af]">
                 Senior strategy guide for this course is coming soon.
               </p>
             )}
@@ -244,26 +248,26 @@ export function CourseHubTabs({
             {lectureNotes.length > 0 && (
               <div className="space-y-3">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h2 className="font-display text-[17px] font-semibold text-[#111827]">
+                  <h2 className="font-display text-[17px] font-semibold text-[#111827] dark:text-[#f3f4f6]">
                     Lecture notes &amp; handouts
                   </h2>
-                  <span className="text-[13px] text-[#6b7280]">
+                  <span className="text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
                     {lectureNotes.length}{" "}
                     {lectureNotes.length === 1 ? "file" : "files"}
                   </span>
                 </div>
 
-                <div className="divide-y divide-[#e5e7eb] border-y border-[#e5e7eb] bg-white">
+                <div className="divide-y divide-[#e5e7eb] border-y border-[#e5e7eb] bg-white dark:divide-[#1f2937] dark:border-[#1f2937] dark:bg-[#0b0f17]">
                   {lectureNotes.map((note) => (
                     <div
                       key={note.id}
-                      className="flex flex-col gap-3 px-2 py-3.5 transition-colors hover:bg-[#f8fafc] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-3"
+                      className="flex flex-col gap-3 px-2 py-3.5 transition-colors hover:bg-[#f8fafc] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-3 dark:hover:bg-[#111827]"
                     >
                       <div className="min-w-0 flex-1 space-y-0.5">
-                        <p className="text-[15px] font-semibold text-[#111827]">
+                        <p className="text-[15px] font-semibold text-[#111827] dark:text-[#f3f4f6]">
                           {note.title}
                         </p>
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-[#6b7280]">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
                           {note.professorName && (
                             <span>{note.professorName}</span>
                           )}
@@ -271,7 +275,9 @@ export function CourseHubTabs({
                             <span
                               aria-hidden="true"
                               className={`h-1.5 w-1.5 rounded-full ${
-                                note.verified ? "bg-[#16a34a]" : "bg-[#d97706]"
+                                note.verified
+                                  ? "bg-[#16a34a] dark:bg-[#4ade80]"
+                                  : "bg-[#d97706] dark:bg-[#fbbf24]"
                               }`}
                             />
                             <span>
@@ -286,7 +292,7 @@ export function CourseHubTabs({
                           href={note.notesPdfUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#d1d5db] bg-white px-3.5 text-[13px] font-medium text-[#111827] transition-colors hover:border-[#2563eb] hover:text-[#2563eb]"
+                          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#d1d5db] bg-white px-3.5 text-[13px] font-medium text-[#111827] transition-colors hover:border-[#2563eb] hover:text-[#2563eb] dark:border-[#334155] dark:bg-[#111827] dark:text-[#f3f4f6] dark:hover:border-[#60a5fa] dark:hover:text-[#60a5fa]"
                         >
                           <span>Open PDF</span>
                           <ExternalLink
@@ -305,10 +311,10 @@ export function CourseHubTabs({
             {seniorPlaybooks.length > 0 && (
               <div className="space-y-3">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h2 className="font-display text-[17px] font-semibold text-[#111827]">
+                  <h2 className="font-display text-[17px] font-semibold text-[#111827] dark:text-[#f3f4f6]">
                     Senior playbooks &amp; tips
                   </h2>
-                  <span className="text-[13px] text-[#6b7280]">
+                  <span className="text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
                     {seniorPlaybooks.length}{" "}
                     {seniorPlaybooks.length === 1 ? "guide" : "guides"}
                   </span>
@@ -328,8 +334,8 @@ export function CourseHubTabs({
             )}
 
             {lectureNotes.length === 0 && seniorPlaybooks.length === 0 && (
-              <div className="rounded-xl border border-[#e5e7eb] bg-[#f8fafc] px-6 py-8 text-center">
-                <p className="text-[14px] text-[#4b5563]">
+              <div className="rounded-xl border border-[#e5e7eb] bg-[#f8fafc] px-6 py-8 text-center dark:border-[#1f2937] dark:bg-[#111827]">
+                <p className="text-[14px] text-[#4b5563] dark:text-[#cbd5e1]">
                   No lecture notes or senior playbooks uploaded yet.
                 </p>
               </div>

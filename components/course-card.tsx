@@ -27,16 +27,18 @@ export function CourseCard({ course, compact = false }: CourseCardProps) {
   return (
     <article
       id={course.code.toLowerCase()}
-      className={`group flex flex-col justify-between rounded-xl border border-[#e5e7eb] bg-white transition-colors hover:border-[#d1d5db] hover:bg-[#f8fafc]/60 ${
+      className={`group flex flex-col justify-between rounded-xl border border-[#e5e7eb] bg-white transition-colors hover:border-[#d1d5db] hover:bg-[#f8fafc]/60 dark:border-[#1f2937] dark:bg-[#111827] dark:hover:border-[#334155] dark:hover:bg-[#161e2e] ${
         compact ? "p-4" : "p-5"
       }`}
     >
       <div className="flex items-start justify-between gap-3">
         <Link href={`/courses/${course.code}`} className="min-w-0 flex-1">
-          <h3 className="font-sans text-[16px] leading-snug font-semibold text-[#111827] transition-colors group-hover:text-[#2563eb]">
+          <h3 className="font-sans text-[16px] leading-snug font-semibold text-[#111827] transition-colors group-hover:text-[#2563eb] dark:text-[#f3f4f6] dark:group-hover:text-[#60a5fa]">
             {course.title}
           </h3>
-          <p className="mt-1 text-[13px] text-[#6b7280]">{metaSummary}</p>
+          <p className="mt-1 text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
+            {metaSummary}
+          </p>
         </Link>
 
         <PinCourseButton
@@ -47,15 +49,17 @@ export function CourseCard({ course, compact = false }: CourseCardProps) {
       </div>
 
       <div
-        className={`flex items-center justify-between gap-3 border-t border-[#e5e7eb] ${
+        className={`flex items-center justify-between gap-3 border-t border-[#e5e7eb] dark:border-[#1f2937] ${
           compact ? "mt-3 pt-2.5" : "mt-4 pt-3"
         }`}
       >
-        <p className="text-[13px] text-[#6b7280]">{resourceSummary}</p>
+        <p className="text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
+          {resourceSummary}
+        </p>
         <Link
           href={`/courses/${course.code}`}
           aria-label={`Open ${course.code} ${course.title}`}
-          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#4b5563] transition-colors group-hover:text-[#2563eb]"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#4b5563] transition-colors group-hover:text-[#2563eb] dark:text-[#9ca3af] dark:group-hover:text-[#60a5fa]"
         >
           <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
         </Link>

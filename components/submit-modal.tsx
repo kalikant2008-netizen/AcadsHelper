@@ -43,6 +43,12 @@ function isYouTubeUrl(value: string): boolean {
   }
 }
 
+const INPUT_CLASS =
+  "h-10 w-full rounded-lg border border-[#d1d5db] bg-white px-3 text-[14px] text-[#111827] placeholder:text-[#6b7280] focus:border-[#2563eb] focus:outline-none dark:border-[#334155] dark:bg-[#0b0f17] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:focus:border-[#60a5fa]";
+const LABEL_CLASS =
+  "block text-[13px] font-medium text-[#111827] dark:text-[#f3f4f6]";
+const ERROR_CLASS = "text-[12px] text-[#dc2626] dark:text-[#f87171]";
+
 export function SubmitModal({
   open,
   onClose,
@@ -246,23 +252,23 @@ export function SubmitModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/25 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/25 p-4 backdrop-blur-[1px] dark:bg-black/60"
       role="dialog"
       aria-modal="true"
       aria-label="Submit a resource"
       onClick={handleClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#e5e7eb] bg-white shadow-[var(--shadow-popover)]"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#e5e7eb] bg-white shadow-[var(--shadow-popover)] dark:border-[#1f2937] dark:bg-[#111827]"
         onClick={(event) => event.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[#e5e7eb] px-6 py-5">
+        <div className="flex items-start justify-between gap-4 border-b border-[#e5e7eb] px-6 py-5 dark:border-[#1f2937]">
           <div>
-            <h2 className="font-display text-[22px] leading-tight font-bold text-[#111827]">
+            <h2 className="font-display text-[22px] leading-tight font-bold text-[#111827] dark:text-[#f3f4f6]">
               Submit a resource
             </h2>
-            <p className="mt-1 text-[13px] text-[#6b7280]">
+            <p className="mt-1 text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
               Share a past paper, playlist link, or revision notes with the
               campus.
             </p>
@@ -271,7 +277,7 @@ export function SubmitModal({
             type="button"
             onClick={handleClose}
             aria-label="Close submit modal"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#e5e7eb] bg-white text-[#6b7280] transition-colors hover:bg-[#f8fafc] hover:text-[#111827]"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#e5e7eb] bg-white text-[#6b7280] transition-colors hover:bg-[#f8fafc] hover:text-[#111827] dark:border-[#1f2937] dark:bg-[#0b0f17] dark:text-[#9ca3af] dark:hover:bg-[#1f2937] dark:hover:text-[#f3f4f6]"
           >
             <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
@@ -280,19 +286,19 @@ export function SubmitModal({
         <div className="px-6 py-5">
           {submittedSummary ? (
             <div className="space-y-4">
-              <div className="flex items-start gap-3 rounded-xl border border-[#e5e7eb] bg-[#f8fafc] p-4">
+              <div className="flex items-start gap-3 rounded-xl border border-[#e5e7eb] bg-[#f8fafc] p-4 dark:border-[#1f2937] dark:bg-[#0b0f17]">
                 <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#16a34a]"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#16a34a] dark:text-[#4ade80]"
                   strokeWidth={1.75}
                 />
                 <div className="space-y-1">
-                  <p className="text-[14px] font-semibold text-[#111827]">
+                  <p className="text-[14px] font-semibold text-[#111827] dark:text-[#f3f4f6]">
                     Thanks for contributing
                   </p>
-                  <p className="text-[13px] text-[#4b5563]">
+                  <p className="text-[13px] text-[#4b5563] dark:text-[#cbd5e1]">
                     {submittedSummary}
                   </p>
-                  <p className="text-[12px] text-[#6b7280]">
+                  <p className="text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
                     Status: Pending approval
                   </p>
                 </div>
@@ -301,7 +307,7 @@ export function SubmitModal({
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="h-9 rounded-lg border border-[#d1d5db] bg-white px-4 text-[13px] font-medium text-[#111827] transition-colors hover:bg-[#f8fafc]"
+                  className="h-9 rounded-lg border border-[#d1d5db] bg-white px-4 text-[13px] font-medium text-[#111827] transition-colors hover:bg-[#f8fafc] dark:border-[#334155] dark:bg-[#0b0f17] dark:text-[#f3f4f6] dark:hover:bg-[#1f2937]"
                 >
                   Submit another
                 </button>
@@ -333,8 +339,8 @@ export function SubmitModal({
                       onClick={() => switchKind(tab.value)}
                       className={`h-9 rounded-lg border px-3.5 text-[13px] transition-colors ${
                         active
-                          ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8]"
-                          : "border-[#e5e7eb] bg-white text-[#4b5563] hover:bg-[#f8fafc] hover:text-[#111827]"
+                          ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8] dark:border-[#3b82f6] dark:bg-[#172554] dark:text-[#93c5fd]"
+                          : "border-[#e5e7eb] bg-white text-[#4b5563] hover:bg-[#f8fafc] hover:text-[#111827] dark:border-[#1f2937] dark:bg-[#0b0f17] dark:text-[#cbd5e1] dark:hover:bg-[#1f2937] dark:hover:text-[#f3f4f6]"
                       }`}
                     >
                       {tab.label}
@@ -345,17 +351,14 @@ export function SubmitModal({
 
               {/* Course */}
               <div className="space-y-1">
-                <label
-                  htmlFor="submit-course"
-                  className="block text-[13px] font-medium text-[#111827]"
-                >
+                <label htmlFor="submit-course" className={LABEL_CLASS}>
                   Course
                 </label>
                 <select
                   id="submit-course"
                   value={courseCode}
                   onChange={(event) => setCourseCode(event.target.value)}
-                  className="h-10 w-full rounded-lg border border-[#d1d5db] bg-white px-3 text-[14px] text-[#111827] focus:border-[#2563eb] focus:outline-none"
+                  className={INPUT_CLASS}
                 >
                   {courses.map((course) => (
                     <option key={course.id} value={course.code}>
@@ -364,9 +367,7 @@ export function SubmitModal({
                   ))}
                 </select>
                 {errors.courseCode && (
-                  <p className="text-[12px] text-[#dc2626]">
-                    {errors.courseCode}
-                  </p>
+                  <p className={ERROR_CLASS}>{errors.courseCode}</p>
                 )}
               </div>
 
@@ -374,10 +375,7 @@ export function SubmitModal({
               {kind === "PYQ" && (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-1">
-                    <label
-                      htmlFor="submit-professor"
-                      className="block text-[13px] font-medium text-[#111827]"
-                    >
+                    <label htmlFor="submit-professor" className={LABEL_CLASS}>
                       Professor
                     </label>
                     <input
@@ -387,7 +385,7 @@ export function SubmitModal({
                       value={professorName}
                       onChange={(event) => setProfessorName(event.target.value)}
                       placeholder="e.g. Prof. Meera Nair"
-                      className="h-10 w-full rounded-lg border border-[#d1d5db] bg-white px-3 text-[14px] text-[#111827] placeholder:text-[#6b7280] focus:border-[#2563eb] focus:outline-none"
+                      className={INPUT_CLASS}
                     />
                     <datalist id="professor-datalist">
                       {professorOptions.map((name) => (
@@ -395,18 +393,13 @@ export function SubmitModal({
                       ))}
                     </datalist>
                     {errors.professorName && (
-                      <p className="text-[12px] text-[#dc2626]">
-                        {errors.professorName}
-                      </p>
+                      <p className={ERROR_CLASS}>{errors.professorName}</p>
                     )}
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-1">
-                      <label
-                        htmlFor="submit-year"
-                        className="block text-[13px] font-medium text-[#111827]"
-                      >
+                      <label htmlFor="submit-year" className={LABEL_CLASS}>
                         Year
                       </label>
                       <input
@@ -415,20 +408,15 @@ export function SubmitModal({
                         value={year}
                         onChange={(event) => setYear(event.target.value)}
                         placeholder="2025"
-                        className="h-10 w-full rounded-lg border border-[#d1d5db] bg-white px-3 text-[14px] text-[#111827] placeholder:text-[#6b7280] focus:border-[#2563eb] focus:outline-none"
+                        className={INPUT_CLASS}
                       />
                       {errors.year && (
-                        <p className="text-[12px] text-[#dc2626]">
-                          {errors.year}
-                        </p>
+                        <p className={ERROR_CLASS}>{errors.year}</p>
                       )}
                     </div>
 
                     <div className="space-y-1">
-                      <label
-                        htmlFor="submit-exam-type"
-                        className="block text-[13px] font-medium text-[#111827]"
-                      >
+                      <label htmlFor="submit-exam-type" className={LABEL_CLASS}>
                         Exam
                       </label>
                       <select
@@ -437,7 +425,7 @@ export function SubmitModal({
                         onChange={(event) =>
                           setExamType(event.target.value as ExamType)
                         }
-                        className="h-10 w-full rounded-lg border border-[#d1d5db] bg-white px-2.5 text-[13px] text-[#111827] focus:border-[#2563eb] focus:outline-none"
+                        className="h-10 w-full rounded-lg border border-[#d1d5db] bg-white px-2.5 text-[13px] text-[#111827] focus:border-[#2563eb] focus:outline-none dark:border-[#334155] dark:bg-[#0b0f17] dark:text-[#f3f4f6] dark:focus:border-[#60a5fa]"
                       >
                         <option value="END_SEM">End-Sem</option>
                         <option value="MID_SEM">Mid-Sem</option>
@@ -452,10 +440,7 @@ export function SubmitModal({
               {kind === "YOUTUBE" && (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div className="space-y-1">
-                    <label
-                      htmlFor="submit-unit"
-                      className="block text-[13px] font-medium text-[#111827]"
-                    >
+                    <label htmlFor="submit-unit" className={LABEL_CLASS}>
                       Unit no.
                     </label>
                     <input
@@ -465,20 +450,15 @@ export function SubmitModal({
                       max={12}
                       value={unitNumber}
                       onChange={(event) => setUnitNumber(event.target.value)}
-                      className="h-10 w-full rounded-lg border border-[#d1d5db] bg-white px-3 text-[14px] text-[#111827] focus:border-[#2563eb] focus:outline-none"
+                      className={INPUT_CLASS}
                     />
                     {errors.unitNumber && (
-                      <p className="text-[12px] text-[#dc2626]">
-                        {errors.unitNumber}
-                      </p>
+                      <p className={ERROR_CLASS}>{errors.unitNumber}</p>
                     )}
                   </div>
 
                   <div className="space-y-1 sm:col-span-2">
-                    <label
-                      htmlFor="submit-topic"
-                      className="block text-[13px] font-medium text-[#111827]"
-                    >
+                    <label htmlFor="submit-topic" className={LABEL_CLASS}>
                       Topic title
                     </label>
                     <input
@@ -487,19 +467,15 @@ export function SubmitModal({
                       value={topicTitle}
                       onChange={(event) => setTopicTitle(event.target.value)}
                       placeholder="e.g. Functional Dependencies & BCNF"
-                      className="h-10 w-full rounded-lg border border-[#d1d5db] bg-white px-3 text-[14px] text-[#111827] placeholder:text-[#6b7280] focus:border-[#2563eb] focus:outline-none"
+                      className={INPUT_CLASS}
                     />
                     {errors.topicTitle && (
-                      <p className="text-[12px] text-[#dc2626]">
-                        {errors.topicTitle}
-                      </p>
+                      <p className={ERROR_CLASS}>{errors.topicTitle}</p>
                     )}
                   </div>
 
                   <div className="space-y-1 sm:col-span-3">
-                    <span className="block text-[13px] font-medium text-[#111827]">
-                      Format
-                    </span>
+                    <span className={LABEL_CLASS}>Format</span>
                     <div className="flex gap-2">
                       {(["ONE_SHOT", "PLAYLIST"] as const).map((fmt) => (
                         <button
@@ -508,8 +484,8 @@ export function SubmitModal({
                           onClick={() => setVideoFormat(fmt)}
                           className={`h-9 rounded-lg border px-3.5 text-[13px] transition-colors ${
                             videoFormat === fmt
-                              ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8]"
-                              : "border-[#e5e7eb] bg-white text-[#4b5563] hover:bg-[#f8fafc]"
+                              ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8] dark:border-[#3b82f6] dark:bg-[#172554] dark:text-[#93c5fd]"
+                              : "border-[#e5e7eb] bg-white text-[#4b5563] hover:bg-[#f8fafc] dark:border-[#1f2937] dark:bg-[#0b0f17] dark:text-[#cbd5e1] dark:hover:bg-[#1f2937]"
                           }`}
                         >
                           {fmt === "ONE_SHOT" ? "One-Shot" : "Playlist"}
@@ -524,10 +500,7 @@ export function SubmitModal({
               {kind === "NOTES" && (
                 <>
                   <div className="space-y-1">
-                    <label
-                      htmlFor="submit-title"
-                      className="block text-[13px] font-medium text-[#111827]"
-                    >
+                    <label htmlFor="submit-title" className={LABEL_CLASS}>
                       Playbook title
                     </label>
                     <input
@@ -536,21 +509,16 @@ export function SubmitModal({
                       value={title}
                       onChange={(event) => setTitle(event.target.value)}
                       placeholder="e.g. End-Sem Revision Notes & Numericals"
-                      className="h-10 w-full rounded-lg border border-[#d1d5db] bg-white px-3 text-[14px] text-[#111827] placeholder:text-[#6b7280] focus:border-[#2563eb] focus:outline-none"
+                      className={INPUT_CLASS}
                     />
                     {errors.title && (
-                      <p className="text-[12px] text-[#dc2626]">
-                        {errors.title}
-                      </p>
+                      <p className={ERROR_CLASS}>{errors.title}</p>
                     )}
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="space-y-1">
-                      <label
-                        htmlFor="submit-author"
-                        className="block text-[13px] font-medium text-[#111827]"
-                      >
+                      <label htmlFor="submit-author" className={LABEL_CLASS}>
                         Author name
                       </label>
                       <input
@@ -559,20 +527,15 @@ export function SubmitModal({
                         value={authorName}
                         onChange={(event) => setAuthorName(event.target.value)}
                         placeholder="e.g. Aarav Mehta"
-                        className="h-10 w-full rounded-lg border border-[#d1d5db] bg-white px-3 text-[14px] text-[#111827] placeholder:text-[#6b7280] focus:border-[#2563eb] focus:outline-none"
+                        className={INPUT_CLASS}
                       />
                       {errors.authorName && (
-                        <p className="text-[12px] text-[#dc2626]">
-                          {errors.authorName}
-                        </p>
+                        <p className={ERROR_CLASS}>{errors.authorName}</p>
                       )}
                     </div>
 
                     <div className="space-y-1">
-                      <label
-                        htmlFor="submit-batch"
-                        className="block text-[13px] font-medium text-[#111827]"
-                      >
+                      <label htmlFor="submit-batch" className={LABEL_CLASS}>
                         Batch
                       </label>
                       <input
@@ -581,7 +544,7 @@ export function SubmitModal({
                         value={batch}
                         onChange={(event) => setBatch(event.target.value)}
                         placeholder="Batch '27"
-                        className="h-10 w-full rounded-lg border border-[#d1d5db] bg-white px-3 text-[14px] text-[#111827] placeholder:text-[#6b7280] focus:border-[#2563eb] focus:outline-none"
+                        className={INPUT_CLASS}
                       />
                     </div>
                   </div>
@@ -591,19 +554,16 @@ export function SubmitModal({
               {/* Optional PDF upload (PYQ & Notes) */}
               {kind !== "YOUTUBE" && (
                 <div className="space-y-1">
-                  <label
-                    htmlFor="submit-pdf-file"
-                    className="block text-[13px] font-medium text-[#111827]"
-                  >
+                  <label htmlFor="submit-pdf-file" className={LABEL_CLASS}>
                     Attach PDF (optional if link provided)
                   </label>
                   <label
                     htmlFor="submit-pdf-file"
-                    className="flex h-10 cursor-pointer items-center justify-between gap-2 rounded-lg border border-dashed border-[#d1d5db] bg-[#f8fafc] px-3 text-[13px] text-[#4b5563] transition-colors hover:border-[#2563eb]"
+                    className="flex h-10 cursor-pointer items-center justify-between gap-2 rounded-lg border border-dashed border-[#d1d5db] bg-[#f8fafc] px-3 text-[13px] text-[#4b5563] transition-colors hover:border-[#2563eb] dark:border-[#334155] dark:bg-[#0b0f17] dark:text-[#cbd5e1] dark:hover:border-[#60a5fa]"
                   >
                     <span className="flex min-w-0 items-center gap-2 truncate">
                       <Upload
-                        className="h-4 w-4 shrink-0 text-[#6b7280]"
+                        className="h-4 w-4 shrink-0 text-[#6b7280] dark:text-[#9ca3af]"
                         strokeWidth={1.75}
                       />
                       <span className="truncate">
@@ -611,7 +571,7 @@ export function SubmitModal({
                       </span>
                     </span>
                     {pdfFile && (
-                      <span className="shrink-0 text-[12px] text-[#6b7280]">
+                      <span className="shrink-0 text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
                         {(pdfFile.size / 1024).toFixed(0)} KB
                       </span>
                     )}
@@ -633,19 +593,14 @@ export function SubmitModal({
                     className="sr-only"
                   />
                   {errors.pdfFile && (
-                    <p className="text-[12px] text-[#dc2626]">
-                      {errors.pdfFile}
-                    </p>
+                    <p className={ERROR_CLASS}>{errors.pdfFile}</p>
                   )}
                 </div>
               )}
 
               {/* Shared URL field */}
               <div className="space-y-1">
-                <label
-                  htmlFor="submit-url"
-                  className="block text-[13px] font-medium text-[#111827]"
-                >
+                <label htmlFor="submit-url" className={LABEL_CLASS}>
                   {kind === "YOUTUBE"
                     ? "YouTube URL"
                     : "PDF link (Drive or direct, optional if file attached)"}
@@ -660,22 +615,17 @@ export function SubmitModal({
                       ? "https://www.youtube.com/watch?v=..."
                       : "https://drive.google.com/file/d/..."
                   }
-                  className="h-10 w-full rounded-lg border border-[#d1d5db] bg-white px-3 text-[14px] text-[#111827] placeholder:text-[#6b7280] focus:border-[#2563eb] focus:outline-none"
+                  className={INPUT_CLASS}
                 />
                 {errors.resourceUrl && (
-                  <p className="text-[12px] text-[#dc2626]">
-                    {errors.resourceUrl}
-                  </p>
+                  <p className={ERROR_CLASS}>{errors.resourceUrl}</p>
                 )}
               </div>
 
               {/* Tips textarea for Notes */}
               {kind === "NOTES" && (
                 <div className="space-y-1">
-                  <label
-                    htmlFor="submit-tips"
-                    className="block text-[13px] font-medium text-[#111827]"
-                  >
+                  <label htmlFor="submit-tips" className={LABEL_CLASS}>
                     Key exam tips (one per line)
                   </label>
                   <textarea
@@ -684,29 +634,27 @@ export function SubmitModal({
                     value={tipsText}
                     onChange={(event) => setTipsText(event.target.value)}
                     placeholder="Prof. repeats numericals from Tutorial Sheet 4..."
-                    className="w-full rounded-lg border border-[#d1d5db] bg-white px-3 py-2 text-[14px] text-[#111827] placeholder:text-[#6b7280] focus:border-[#2563eb] focus:outline-none"
+                    className="w-full rounded-lg border border-[#d1d5db] bg-white px-3 py-2 text-[14px] text-[#111827] placeholder:text-[#6b7280] focus:border-[#2563eb] focus:outline-none dark:border-[#334155] dark:bg-[#0b0f17] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:focus:border-[#60a5fa]"
                   />
                   {errors.tipsText && (
-                    <p className="text-[12px] text-[#dc2626]">
-                      {errors.tipsText}
-                    </p>
+                    <p className={ERROR_CLASS}>{errors.tipsText}</p>
                   )}
                 </div>
               )}
 
               {submitError && (
-                <div className="rounded-lg border border-[#dc2626]/30 bg-[#dc2626]/5 px-3 py-2 text-[13px] text-[#dc2626]">
+                <div className="rounded-lg border border-[#dc2626]/30 bg-[#dc2626]/5 px-3 py-2 text-[13px] text-[#dc2626] dark:border-[#f87171]/30 dark:bg-[#7f1d1d]/25 dark:text-[#fca5a5]">
                   {submitError}
                 </div>
               )}
 
               {/* Actions */}
-              <div className="flex items-center justify-end gap-2 border-t border-[#e5e7eb] pt-4">
+              <div className="flex items-center justify-end gap-2 border-t border-[#e5e7eb] pt-4 dark:border-[#1f2937]">
                 <button
                   type="button"
                   onClick={handleClose}
                   disabled={submitting}
-                  className="h-9 rounded-lg border border-[#d1d5db] bg-white px-4 text-[13px] font-medium text-[#111827] transition-colors hover:bg-[#f8fafc] disabled:opacity-60"
+                  className="h-9 rounded-lg border border-[#d1d5db] bg-white px-4 text-[13px] font-medium text-[#111827] transition-colors hover:bg-[#f8fafc] disabled:opacity-60 dark:border-[#334155] dark:bg-[#0b0f17] dark:text-[#f3f4f6] dark:hover:bg-[#1f2937]"
                 >
                   Cancel
                 </button>

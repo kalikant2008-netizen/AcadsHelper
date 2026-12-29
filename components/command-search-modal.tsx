@@ -87,18 +87,21 @@ export function CommandSearchModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-[#111827]/25 px-4 pt-16 backdrop-blur-[1px] sm:pt-24"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-[#111827]/25 px-4 pt-16 backdrop-blur-[1px] sm:pt-24 dark:bg-black/60"
       role="dialog"
       aria-modal="true"
       aria-label="Search archive"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl overflow-hidden rounded-xl border border-[#e5e7eb] bg-white shadow-[var(--shadow-popover)]"
+        className="w-full max-w-2xl overflow-hidden rounded-xl border border-[#e5e7eb] bg-white shadow-[var(--shadow-popover)] dark:border-[#1f2937] dark:bg-[#111827]"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-b border-[#e5e7eb] px-4 py-3.5">
-          <Search className="h-4 w-4 shrink-0 text-[#6b7280]" strokeWidth={1.75} />
+        <div className="flex items-center gap-3 border-b border-[#e5e7eb] px-4 py-3.5 dark:border-[#1f2937]">
+          <Search
+            className="h-4 w-4 shrink-0 text-[#6b7280] dark:text-[#9ca3af]"
+            strokeWidth={1.75}
+          />
           <input
             ref={inputRef}
             type="text"
@@ -106,7 +109,7 @@ export function CommandSearchModal({
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search courses, professors, past papers, or years..."
             aria-label="Search courses, professors, past papers, or years"
-            className="w-full bg-transparent text-[15px] text-[#111827] placeholder:text-[#6b7280] focus:outline-none"
+            className="w-full bg-transparent text-[15px] text-[#111827] placeholder:text-[#6b7280] focus:outline-none dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af]"
           />
           {query && (
             <button
@@ -116,7 +119,7 @@ export function CommandSearchModal({
                 inputRef.current?.focus();
               }}
               aria-label="Clear search query"
-              className="rounded-md p-1 text-[#6b7280] transition-colors hover:bg-[#f8fafc] hover:text-[#111827]"
+              className="rounded-md p-1 text-[#6b7280] transition-colors hover:bg-[#f8fafc] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:bg-[#1f2937] dark:hover:text-[#f3f4f6]"
             >
               <X className="h-4 w-4" strokeWidth={1.75} />
             </button>
@@ -124,7 +127,7 @@ export function CommandSearchModal({
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 rounded-md border border-[#e5e7eb] bg-[#f8fafc] px-2 py-0.5 text-[11px] font-medium text-[#6b7280] transition-colors hover:text-[#111827]"
+            className="shrink-0 rounded-md border border-[#e5e7eb] bg-[#f8fafc] px-2 py-0.5 text-[11px] font-medium text-[#6b7280] transition-colors hover:text-[#111827] dark:border-[#1f2937] dark:bg-[#0b0f17] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
           >
             Esc
           </button>
@@ -133,7 +136,7 @@ export function CommandSearchModal({
         <div className="max-h-[65vh] overflow-y-auto">
           {query.trim() ? (
             isLoading ? (
-              <div className="px-4 py-8 text-center text-[14px] text-[#6b7280]">
+              <div className="px-4 py-8 text-center text-[14px] text-[#6b7280] dark:text-[#9ca3af]">
                 Searching archive...
               </div>
             ) : (
@@ -146,7 +149,7 @@ export function CommandSearchModal({
             )
           ) : (
             <div className="space-y-3 px-4 py-6">
-              <p className="text-[13px] text-[#6b7280]">
+              <p className="text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
                 {isLoading
                   ? "Loading search index..."
                   : "Try searching for a course, professor, or exam:"}
@@ -161,7 +164,7 @@ export function CommandSearchModal({
                         setQuery(suggestion);
                         inputRef.current?.focus();
                       }}
-                      className="rounded-lg border border-[#e5e7eb] bg-white px-3 py-1.5 text-[13px] text-[#4b5563] transition-colors hover:border-[#2563eb] hover:bg-[#eff6ff] hover:text-[#1d4ed8]"
+                      className="rounded-lg border border-[#e5e7eb] bg-white px-3 py-1.5 text-[13px] text-[#4b5563] transition-colors hover:border-[#2563eb] hover:bg-[#eff6ff] hover:text-[#1d4ed8] dark:border-[#1f2937] dark:bg-[#0b0f17] dark:text-[#cbd5e1] dark:hover:border-[#3b82f6] dark:hover:bg-[#172554] dark:hover:text-[#93c5fd]"
                     >
                       {suggestion}
                     </button>

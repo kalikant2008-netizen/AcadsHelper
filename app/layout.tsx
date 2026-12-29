@@ -4,6 +4,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { PinnedCoursesProvider } from "@/components/pinned-courses-provider";
 import { SubmitModalProvider } from "@/components/submit-modal-provider";
+import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -32,16 +33,19 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${inter.variable}`}
     >
       <body className="flex min-h-screen flex-col bg-canvas font-sans text-ink antialiased">
-        <PinnedCoursesProvider>
-          <SubmitModalProvider>
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            <Footer />
-          </SubmitModalProvider>
-        </PinnedCoursesProvider>
+        <ThemeProvider>
+          <PinnedCoursesProvider>
+            <SubmitModalProvider>
+              <Navbar />
+              <main className="flex-1">{children}</main>
+              <Footer />
+            </SubmitModalProvider>
+          </PinnedCoursesProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

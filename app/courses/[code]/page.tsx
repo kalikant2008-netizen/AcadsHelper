@@ -51,7 +51,7 @@ export default async function CourseHubPage({ params }: CourseHubPageProps) {
       <div>
         <Link
           href="/courses"
-          className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#4b5563] transition-colors hover:text-[#111827]"
+          className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#4b5563] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
           <span>Courses</span>
@@ -60,7 +60,7 @@ export default async function CourseHubPage({ params }: CourseHubPageProps) {
 
       <Suspense
         fallback={
-          <div className="rounded-xl border border-[#e5e7eb] bg-[#f8fafc] p-6 text-[14px] text-[#6b7280]">
+          <div className="rounded-xl border border-[#e5e7eb] bg-[#f8fafc] p-6 text-[14px] text-[#6b7280] dark:border-[#1f2937] dark:bg-[#111827] dark:text-[#9ca3af]">
             Loading resources...
           </div>
         }

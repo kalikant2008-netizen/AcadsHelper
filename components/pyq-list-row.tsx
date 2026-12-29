@@ -12,25 +12,25 @@ export function PyqListRow({ paper, showCourseCode = true }: PyqListRowProps) {
   const downloadName = `${paper.courseCode}-${paper.year}-${paper.examType.toLowerCase()}.pdf`;
 
   return (
-    <div className="flex flex-col gap-3 px-2 py-4 transition-colors hover:bg-[#f8fafc] md:flex-row md:items-center md:justify-between md:gap-4 md:px-3">
+    <div className="flex flex-col gap-3 px-2 py-4 transition-colors hover:bg-[#f8fafc] md:flex-row md:items-center md:justify-between md:gap-4 md:px-3 dark:hover:bg-[#111827]">
       {/* Left title + metadata */}
       <div className="flex min-w-0 flex-1 flex-col gap-1 md:flex-row md:items-center md:gap-6">
         <div className="min-w-0 md:w-[260px] md:shrink-0">
           <Link
             href={`/pyqs/${paper.id}`}
-            className="block truncate text-[15px] font-semibold text-[#111827] transition-colors hover:text-[#2563eb]"
+            className="block truncate text-[15px] font-semibold text-[#111827] transition-colors hover:text-[#2563eb] dark:text-[#f3f4f6] dark:hover:text-[#60a5fa]"
           >
             {paper.professorName}
           </Link>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[#6b7280]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
           <ExamTypePill examType={paper.examType} />
           <span>{paper.year}</span>
           {showCourseCode && (
             <Link
               href={`/courses/${paper.courseCode}`}
-              className="font-medium text-[#4b5563] transition-colors hover:text-[#2563eb]"
+              className="font-medium text-[#4b5563] transition-colors hover:text-[#2563eb] dark:text-[#cbd5e1] dark:hover:text-[#60a5fa]"
             >
               {paper.courseCode}
             </Link>
@@ -50,7 +50,7 @@ export function PyqListRow({ paper, showCourseCode = true }: PyqListRowProps) {
         <a
           href={paper.pdfUrl}
           download={downloadName}
-          className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#d1d5db] bg-white px-3.5 text-[13px] font-medium text-[#111827] transition-colors hover:bg-[#f8fafc] md:flex-none"
+          className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#d1d5db] bg-white px-3.5 text-[13px] font-medium text-[#111827] transition-colors hover:bg-[#f8fafc] md:flex-none dark:border-[#334155] dark:bg-[#111827] dark:text-[#f3f4f6] dark:hover:bg-[#1f2937]"
         >
           <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
           <span>Download</span>

@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   /* Colors */
   --color-canvas: #ffffff;
@@ -25,6 +27,23 @@
   --shadow-popover: 0 4px 16px rgba(17, 24, 39, 0.08), 0 1px 3px rgba(17, 24, 39, 0.04);
 }
 
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+  --color-canvas: #0b0f17;
+  --color-surface: #111827;
+  --color-border: #1f2937;
+  --color-border-strong: #334155;
+  --color-ink: #f3f4f6;
+  --color-body: #cbd5e1;
+  --color-muted: #9ca3af;
+  --color-brand-soft: #172554;
+  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
 body {
   background-color: var(--color-canvas);
   color: var(--color-ink);
@@ -34,6 +53,10 @@ body {
 
 .hero-wash {
   background: linear-gradient(180deg, #eff6ff 0%, #f8fbff 220px, #ffffff 420px);
+}
+
+.dark .hero-wash {
+  background: linear-gradient(180deg, #111c33 0%, #0d1424 220px, #0b0f17 420px);
 }
 
 .no-scrollbar {

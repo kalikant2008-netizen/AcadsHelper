@@ -10,9 +10,21 @@ const EXAM_TABS: Array<{
   dotClass?: string;
 }> = [
   { value: "ALL", label: "All papers" },
-  { value: "END_SEM", label: "End-Sem", dotClass: "bg-[#dc2626]" },
-  { value: "MID_SEM", label: "Mid-Sem", dotClass: "bg-[#2563eb]" },
-  { value: "QUIZ", label: "Quiz / Lab", dotClass: "bg-[#6b7280]" },
+  {
+    value: "END_SEM",
+    label: "End-Sem",
+    dotClass: "bg-[#dc2626] dark:bg-[#f87171]",
+  },
+  {
+    value: "MID_SEM",
+    label: "Mid-Sem",
+    dotClass: "bg-[#2563eb] dark:bg-[#60a5fa]",
+  },
+  {
+    value: "QUIZ",
+    label: "Quiz / Lab",
+    dotClass: "bg-[#6b7280] dark:bg-[#9ca3af]",
+  },
 ];
 
 interface PyqExplorerProps {
@@ -97,8 +109,8 @@ export function PyqExplorer({
                 aria-pressed={active}
                 className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-[13px] transition-colors ${
                   active
-                    ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8]"
-                    : "border-[#e5e7eb] bg-white font-normal text-[#4b5563] hover:bg-[#f8fafc] hover:text-[#111827]"
+                    ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8] dark:border-[#3b82f6] dark:bg-[#172554] dark:text-[#93c5fd]"
+                    : "border-[#e5e7eb] bg-white font-normal text-[#4b5563] hover:bg-[#f8fafc] hover:text-[#111827] dark:border-[#1f2937] dark:bg-[#111827] dark:text-[#cbd5e1] dark:hover:bg-[#1f2937] dark:hover:text-[#f3f4f6]"
                 }`}
               >
                 {tab.dotClass && (
@@ -119,7 +131,7 @@ export function PyqExplorer({
               value={selectedCourse}
               onChange={(event) => setSelectedCourse(event.target.value)}
               aria-label="Filter by course"
-              className="h-9 rounded-lg border border-[#d1d5db] bg-white px-3 text-[13px] text-[#111827] focus:border-[#2563eb] focus:outline-none"
+              className="h-9 rounded-lg border border-[#d1d5db] bg-white px-3 text-[13px] text-[#111827] focus:border-[#2563eb] focus:outline-none dark:border-[#334155] dark:bg-[#111827] dark:text-[#f3f4f6] dark:focus:border-[#60a5fa]"
             >
               <option value="ALL">All courses</option>
               {courses.map((course) => (
@@ -134,7 +146,7 @@ export function PyqExplorer({
             value={selectedProfessor}
             onChange={(event) => setSelectedProfessor(event.target.value)}
             aria-label="Filter by professor"
-            className="h-9 rounded-lg border border-[#d1d5db] bg-white px-3 text-[13px] text-[#111827] focus:border-[#2563eb] focus:outline-none"
+            className="h-9 rounded-lg border border-[#d1d5db] bg-white px-3 text-[13px] text-[#111827] focus:border-[#2563eb] focus:outline-none dark:border-[#334155] dark:bg-[#111827] dark:text-[#f3f4f6] dark:focus:border-[#60a5fa]"
           >
             <option value="ALL">All professors</option>
             {professors.map((prof) => (
@@ -148,7 +160,7 @@ export function PyqExplorer({
             value={selectedYear}
             onChange={(event) => setSelectedYear(event.target.value)}
             aria-label="Filter by year"
-            className="h-9 rounded-lg border border-[#d1d5db] bg-white px-3 text-[13px] text-[#111827] focus:border-[#2563eb] focus:outline-none"
+            className="h-9 rounded-lg border border-[#d1d5db] bg-white px-3 text-[13px] text-[#111827] focus:border-[#2563eb] focus:outline-none dark:border-[#334155] dark:bg-[#111827] dark:text-[#f3f4f6] dark:focus:border-[#60a5fa]"
           >
             <option value="ALL">All years</option>
             {years.map((year) => (
@@ -162,7 +174,7 @@ export function PyqExplorer({
             <button
               type="button"
               onClick={resetFilters}
-              className="h-9 rounded-lg border border-[#e5e7eb] bg-white px-3 text-[13px] font-medium text-[#4b5563] transition-colors hover:bg-[#f8fafc] hover:text-[#111827]"
+              className="h-9 rounded-lg border border-[#e5e7eb] bg-white px-3 text-[13px] font-medium text-[#4b5563] transition-colors hover:bg-[#f8fafc] hover:text-[#111827] dark:border-[#334155] dark:bg-[#111827] dark:text-[#cbd5e1] dark:hover:bg-[#1f2937] dark:hover:text-[#f3f4f6]"
             >
               Reset
             </button>
@@ -170,26 +182,26 @@ export function PyqExplorer({
         </div>
       </div>
 
-      <p className="text-[13px] text-[#6b7280]">
+      <p className="text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
         {filteredPapers.length}{" "}
         {filteredPapers.length === 1 ? "paper" : "papers"}
       </p>
 
       {filteredPapers.length === 0 ? (
-        <div className="rounded-xl border border-[#e5e7eb] bg-[#f8fafc] px-6 py-10 text-center">
-          <p className="text-[14px] text-[#4b5563]">
+        <div className="rounded-xl border border-[#e5e7eb] bg-[#f8fafc] px-6 py-10 text-center dark:border-[#1f2937] dark:bg-[#111827]">
+          <p className="text-[14px] text-[#4b5563] dark:text-[#cbd5e1]">
             No papers match these filters.
           </p>
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-3 rounded-lg border border-[#d1d5db] bg-white px-4 py-2 text-[13px] font-medium text-[#111827] transition-colors hover:bg-[#f8fafc]"
+            className="mt-3 rounded-lg border border-[#d1d5db] bg-white px-4 py-2 text-[13px] font-medium text-[#111827] transition-colors hover:bg-[#f8fafc] dark:border-[#334155] dark:bg-[#0b0f17] dark:text-[#f3f4f6] dark:hover:bg-[#1f2937]"
           >
             Clear filters
           </button>
         </div>
       ) : (
-        <div className="divide-y divide-[#e5e7eb] border-y border-[#e5e7eb] bg-white">
+        <div className="divide-y divide-[#e5e7eb] border-y border-[#e5e7eb] bg-white dark:divide-[#1f2937] dark:border-[#1f2937] dark:bg-[#0b0f17]">
           {filteredPapers.map((paper) => (
             <PyqListRow
               key={paper.id}

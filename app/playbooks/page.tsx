@@ -18,11 +18,11 @@ export default async function PlaybooksPage() {
 
   return (
     <div className="mx-auto max-w-[1200px] space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-      <section className="space-y-2 border-b border-[#e5e7eb] pb-6">
-        <h1 className="font-display text-[32px] leading-tight font-bold tracking-[-0.02em] text-[#111827]">
+      <section className="space-y-2 border-b border-[#e5e7eb] pb-6 dark:border-[#1f2937]">
+        <h1 className="font-display text-[32px] leading-tight font-bold tracking-[-0.02em] text-[#111827] dark:text-[#f3f4f6]">
           Playbooks &amp; Notes
         </h1>
-        <p className="text-[15px] text-[#4b5563]">
+        <p className="text-[15px] text-[#4b5563] dark:text-[#cbd5e1]">
           Study tips and revision PDFs shared by seniors who took these courses.
         </p>
       </section>
