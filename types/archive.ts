@@ -42,6 +42,7 @@ export interface PyqPaper {
   examType: ExamType;
   pdfUrl: string;
   uploadedBy: string;
+  branches?: string[];
 }
 
 export interface ChapterVideo {
@@ -71,6 +72,7 @@ export interface TopperPlaybook {
 
 export interface CourseWithCounts extends Course {
   pyqCount: number;
+  pyqCountByBranch?: Record<string, number>;
   chapterCount: number;
   playbookCount: number;
 }

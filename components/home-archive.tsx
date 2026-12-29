@@ -264,8 +264,16 @@ export function HomeArchive({
           ) : (
             <div className="divide-y divide-[#e5e7eb] border-y border-[#e5e7eb] dark:divide-[#1f2937] dark:border-[#1f2937]">
               {filteredCourses.map((course) => {
+                const isBranchFiltered = selectedBranch !== "ALL";
+                const paperCount = isBranchFiltered
+                  ? (course.pyqCountByBranch?.[selectedBranch] ?? 0)
+                  : course.pyqCount;
+                const courseHref = isBranchFiltered
+                  ? `/courses/${course.code}?branch=${encodeURIComponent(selectedBranch)}`
+                  : `/courses/${course.code}`;
+
                 const counts = [
-                  `${course.pyqCount} ${course.pyqCount === 1 ? "paper" : "papers"}`,
+                  `${paperCount} ${paperCount === 1 ? "paper" : "papers"}`,
                   `${course.chapterCount} ${course.chapterCount === 1 ? "unit" : "units"}`,
                 ].join(" · ");
 
@@ -282,7 +290,7 @@ export function HomeArchive({
                     className="group flex flex-col gap-3 px-2 py-5 transition-colors hover:bg-[#f8fafc] sm:flex-row sm:items-center sm:justify-between sm:px-3 dark:hover:bg-[#111827]"
                   >
                     <Link
-                      href={`/courses/${course.code}`}
+                      href={courseHref}
                       className="min-w-0 flex-1 space-y-1"
                     >
                       <h3 className="text-[16px] font-semibold text-[#111827] transition-colors group-hover:text-[#2563eb] dark:text-[#f3f4f6] dark:group-hover:text-[#60a5fa]">
@@ -304,7 +312,7 @@ export function HomeArchive({
                           variant="icon"
                         />
                         <Link
-                          href={`/courses/${course.code}`}
+                          href={courseHref}
                           aria-label={`Open ${course.code} ${course.title}`}
                           className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#4b5563] transition-colors group-hover:text-[#2563eb] dark:text-[#9ca3af] dark:group-hover:text-[#60a5fa]"
                         >

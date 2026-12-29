@@ -34,6 +34,7 @@ interface PyqExplorerProps {
   courses?: Course[];
   showCourseFilter?: boolean;
   showCourseCode?: boolean;
+  showBranchTag?: boolean;
 }
 
 export function PyqExplorer({
@@ -43,6 +44,7 @@ export function PyqExplorer({
   courses = [],
   showCourseFilter = false,
   showCourseCode = true,
+  showBranchTag = false,
 }: PyqExplorerProps) {
   const [selectedExam, setSelectedExam] = useState<ExamType | "ALL">("ALL");
   const [selectedProfessor, setSelectedProfessor] = useState<string>("ALL");
@@ -207,6 +209,7 @@ export function PyqExplorer({
               key={paper.id}
               paper={paper}
               showCourseCode={showCourseCode}
+              showBranchTag={showBranchTag}
             />
           ))}
         </div>

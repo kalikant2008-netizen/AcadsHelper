@@ -252,7 +252,12 @@ export function CoursesCatalog({
                       : undefined
                   }
                 >
-                  <CourseCard course={course} />
+                  <CourseCard
+                    course={course}
+                    activeBranch={
+                      selectedBranch === "ALL" ? undefined : selectedBranch
+                    }
+                  />
                 </div>
               );
             })}

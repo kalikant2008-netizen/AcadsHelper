@@ -7,12 +7,25 @@ import type { CourseWithCounts } from "@/types/archive";
 
 interface CourseCardProps {
   course: CourseWithCounts;
+  activeBranch?: string;
   compact?: boolean;
 }
 
-export function CourseCard({ course, compact = false }: CourseCardProps) {
+export function CourseCard({
+  course,
+  activeBranch,
+  compact = false,
+}: CourseCardProps) {
+  const isBranchFiltered = Boolean(activeBranch && activeBranch !== "ALL");
+  const paperCount = isBranchFiltered
+    ? (course.pyqCountByBranch?.[activeBranch!] ?? 0)
+    : course.pyqCount;
+  const courseHref = isBranchFiltered
+    ? `/courses/${course.code}?branch=${encodeURIComponent(activeBranch!)}`
+    : `/courses/${course.code}`;
+
   const resourceSummary = [
-    `${course.pyqCount} ${course.pyqCount === 1 ? "paper" : "papers"}`,
+    `${paperCount} ${paperCount === 1 ? "paper" : "papers"}`,
     `${course.chapterCount} ${course.chapterCount === 1 ? "unit" : "units"}`,
   ].join(" · ");
 
@@ -31,7 +44,7 @@ export function CourseCard({ course, compact = false }: CourseCardProps) {
       }`}
     >
       <div className="flex items-start justify-between gap-3">
-        <Link href={`/courses/${course.code}`} className="min-w-0 flex-1">
+        <Link href={courseHref} className="min-w-0 flex-1">
           <h3 className="font-sans text-[16px] leading-snug font-semibold text-[#111827] transition-colors group-hover:text-[#2563eb] dark:text-[#f3f4f6] dark:group-hover:text-[#60a5fa]">
             {course.title}
           </h3>
@@ -56,7 +69,7 @@ export function CourseCard({ course, compact = false }: CourseCardProps) {
           {resourceSummary}
         </p>
         <Link
-          href={`/courses/${course.code}`}
+          href={courseHref}
           aria-label={`Open ${course.code} ${course.title}`}
           className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#4b5563] transition-colors group-hover:text-[#2563eb] dark:text-[#9ca3af] dark:group-hover:text-[#60a5fa]"
         >

@@ -60,6 +60,7 @@ interface PyqPaperRow {
   exam_type: string;
   pdf_url: string;
   uploaded_by?: string | null;
+  branches?: string[] | null;
   status?: string | null;
   is_approved?: boolean | null;
   professors?: { name?: string | null } | Array<{ name?: string | null }> | null;
@@ -260,6 +261,12 @@ function mapPyq(
     (row.professor_id ? professorNameById.get(row.professor_id) : undefined) ??
     "Unknown Professor";
 
+  const branches = Array.isArray(row.branches)
+    ? row.branches.filter(
+        (b): b is string => typeof b === "string" && b.trim().length > 0
+      )
+    : [];
+
   return {
     id: row.id,
     courseCode: resolvedCourseCode,
@@ -269,6 +276,7 @@ function mapPyq(
     examType: normalizeExamType(row.exam_type),
     pdfUrl: row.pdf_url,
     uploadedBy: row.uploaded_by ?? "Community Archive",
+    branches,
   };
 }
 
@@ -371,7 +379,7 @@ const COURSE_COLUMNS =
   "id, code, title, branches, semester, credits, ltp, category";
 const PROFESSOR_COLUMNS = "id, name, department";
 const PYQ_COLUMNS =
-  "id, course_code, professor_id, professor_name, year, exam_type, pdf_url, uploaded_by, status";
+  "id, course_code, professor_id, professor_name, year, exam_type, pdf_url, uploaded_by, branches, status";
 const VIDEO_COLUMNS =
   "id, course_code, unit_number, unit_title, topic_title, video_title, channel_name, url, format, duration, status";
 const PLAYBOOK_COLUMNS =
@@ -388,6 +396,28 @@ function sortPlaybooksByTitle(playbooks: TopperPlaybook[]): TopperPlaybook[] {
       sensitivity: "base",
     })
   );
+}
+
+function buildBranchCountMap(
+  rows:
+    | Array<{ course_code?: string | null; branches?: string[] | null }>
+    | null
+    | undefined
+): Map<string, Record<string, number>> {
+  const byCourse = new Map<string, Record<string, number>>();
+  for (const row of rows ?? []) {
+    const code = row.course_code?.trim().toUpperCase();
+    if (!code || !Array.isArray(row.branches)) continue;
+    const entry = byCourse.get(code) ?? {};
+    for (const rawBranch of row.branches) {
+      if (typeof rawBranch !== "string") continue;
+      const branch = rawBranch.trim();
+      if (!branch) continue;
+      entry[branch] = (entry[branch] ?? 0) + 1;
+    }
+    byCourse.set(code, entry);
+  }
+  return byCourse;
 }
 
 function buildCountMap(
@@ -480,7 +510,7 @@ export async function getCoursesWithCounts(): Promise<CourseWithCounts[]> {
         .order("code", { ascending: true }),
       supabase
         .from("pyq_papers")
-        .select("course_code, status")
+        .select("course_code, branches, status")
         .eq("status", "approved"),
       supabase
         .from("chapter_videos")
@@ -507,9 +537,15 @@ export async function getCoursesWithCounts(): Promise<CourseWithCounts[]> {
     }
 
     const courses = ((coursesRes.data ?? []) as CourseRow[]).map(mapCourse);
-    const pyqCounts = buildCountMap(
-      ((pyqsRes.data ?? []) as Array<{ course_code?: string | null; status?: string | null }>).filter(isApprovedRow)
-    );
+    const approvedPyqRows = (
+      (pyqsRes.data ?? []) as Array<{
+        course_code?: string | null;
+        branches?: string[] | null;
+        status?: string | null;
+      }>
+    ).filter(isApprovedRow);
+    const pyqCounts = buildCountMap(approvedPyqRows);
+    const pyqCountsByBranch = buildBranchCountMap(approvedPyqRows);
     const videoCounts = buildCountMap(
       ((videosRes.data ?? []) as Array<{ course_code?: string | null; status?: string | null }>).filter(isApprovedRow)
     );
@@ -522,6 +558,7 @@ export async function getCoursesWithCounts(): Promise<CourseWithCounts[]> {
       return {
         ...course,
         pyqCount: pyqCounts.get(code) ?? 0,
+        pyqCountByBranch: pyqCountsByBranch.get(code) ?? {},
         chapterCount: videoCounts.get(code) ?? 0,
         playbookCount: playbookCounts.get(code) ?? 0,
       };
@@ -1000,6 +1037,12 @@ export async function getArchiveSearchData(): Promise<{
     const pyqCounts = buildCountMap(
       pyqs.map((paper) => ({ course_code: paper.courseCode }))
     );
+    const pyqCountsByBranch = buildBranchCountMap(
+      pyqs.map((paper) => ({
+        course_code: paper.courseCode,
+        branches: paper.branches ?? [],
+      }))
+    );
     const videoCounts = buildCountMap(
       ((videosRes.data ?? []) as Array<{ course_code?: string | null; status?: string | null }>).filter(isApprovedRow)
     );
@@ -1012,6 +1055,7 @@ export async function getArchiveSearchData(): Promise<{
       return {
         ...course,
         pyqCount: pyqCounts.get(code) ?? 0,
+        pyqCountByBranch: pyqCountsByBranch.get(code) ?? {},
         chapterCount: videoCounts.get(code) ?? 0,
         playbookCount: playbookCounts.get(code) ?? 0,
       };

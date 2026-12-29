@@ -6,10 +6,19 @@ import type { PyqPaper } from "@/types/archive";
 interface PyqListRowProps {
   paper: PyqPaper;
   showCourseCode?: boolean;
+  showBranchTag?: boolean;
 }
 
-export function PyqListRow({ paper, showCourseCode = true }: PyqListRowProps) {
+export function PyqListRow({
+  paper,
+  showCourseCode = true,
+  showBranchTag = false,
+}: PyqListRowProps) {
   const downloadName = `${paper.courseCode}-${paper.year}-${paper.examType.toLowerCase()}.pdf`;
+  const branchLabel =
+    showBranchTag && paper.branches && paper.branches.length > 0
+      ? paper.branches.join(" · ")
+      : null;
 
   return (
     <div className="flex flex-col gap-3 px-2 py-4 transition-colors hover:bg-[#f8fafc] md:flex-row md:items-center md:justify-between md:gap-4 md:px-3 dark:hover:bg-[#111827]">
@@ -27,6 +36,11 @@ export function PyqListRow({ paper, showCourseCode = true }: PyqListRowProps) {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
           <ExamTypePill examType={paper.examType} />
           <span>{paper.year}</span>
+          {branchLabel && (
+            <span className="rounded border border-[#e5e7eb] bg-[#f8fafc] px-1.5 py-0.5 text-[12px] font-medium text-[#4b5563] dark:border-[#1f2937] dark:bg-[#111827] dark:text-[#cbd5e1]">
+              {branchLabel}
+            </span>
+          )}
           {showCourseCode && (
             <Link
               href={`/courses/${paper.courseCode}`}

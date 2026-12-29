@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { ChapterPlaylistList } from "@/components/chapter-playlist-list";
 import { CourseApproachCard } from "@/components/course-approach-card";
@@ -25,6 +25,16 @@ function normalizeTab(raw: string | null): CourseTabKey {
     return raw as CourseTabKey;
   }
   return "pyqs";
+}
+
+function resolveBranchParam(
+  raw: string | null,
+  courseBranches: string[]
+): string {
+  if (!raw || courseBranches.length <= 1) return "All";
+  const trimmed = raw.trim().toLowerCase();
+  const matched = courseBranches.find((b) => b.toLowerCase() === trimmed);
+  return matched ?? "All";
 }
 
 function isLectureNoteRow(playbook: TopperPlaybook): boolean {
@@ -58,21 +68,36 @@ export function CourseHubTabs({
   totalVideos,
 }: CourseHubTabsProps) {
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
   const tabsRef = useRef<HTMLDivElement>(null);
+
+  const courseBranches = useMemo(
+    () => course?.branches ?? [],
+    [course?.branches]
+  );
+  const isMultiBranch = courseBranches.length > 1;
+
   const [activeTab, setActiveTab] = useState<CourseTabKey>(() =>
     normalizeTab(searchParams.get("tab"))
   );
+  const [selectedBranch, setSelectedBranch] = useState<string>(() =>
+    resolveBranchParam(searchParams.get("branch"), courseBranches)
+  );
 
-  // Keep state synced on browser Back/Forward without triggering server requests.
+  // Sync state when URL query changes via browser Back/Forward.
   useEffect(() => {
     const handlePopState = () => {
       const params = new URLSearchParams(window.location.search);
       setActiveTab(normalizeTab(params.get("tab")));
+      setSelectedBranch(
+        resolveBranchParam(params.get("branch"), courseBranches)
+      );
     };
 
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
-  }, []);
+  }, [courseBranches]);
 
   const handleTabChange = (tab: CourseTabKey, scrollToTabs = false) => {
     if (tab !== activeTab) {
@@ -92,12 +117,54 @@ export function CourseHubTabs({
     }
   };
 
+  const handleBranchChange = (branch: string) => {
+    setSelectedBranch(branch);
+
+    const params = new URLSearchParams(window.location.search);
+    if (branch === "All") {
+      params.delete("branch");
+    } else {
+      params.set("branch", branch);
+    }
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
+
+  const branchFilteredPapers = useMemo(() => {
+    if (!isMultiBranch || selectedBranch === "All") {
+      return papers;
+    }
+    return papers.filter(
+      (paper) =>
+        Array.isArray(paper.branches) && paper.branches.includes(selectedBranch)
+    );
+  }, [papers, isMultiBranch, selectedBranch]);
+
+  const branchFilteredProfessors = useMemo(() => {
+    if (!isMultiBranch || selectedBranch === "All") {
+      return professors;
+    }
+    const profIds = new Set(
+      branchFilteredPapers.map((p) => p.professorId).filter(Boolean)
+    );
+    return professors.filter((p) => profIds.has(p.id));
+  }, [professors, branchFilteredPapers, isMultiBranch, selectedBranch]);
+
+  const branchFilteredYears = useMemo(() => {
+    if (!isMultiBranch || selectedBranch === "All") {
+      return years;
+    }
+    return Array.from(new Set(branchFilteredPapers.map((p) => p.year))).sort(
+      (a, b) => b - a
+    );
+  }, [years, branchFilteredPapers, isMultiBranch, selectedBranch]);
+
   const tabs: Array<{
     key: CourseTabKey;
     label: string;
     count?: number;
   }> = [
-    { key: "pyqs", label: "PYQs", count: papers.length },
+    { key: "pyqs", label: "PYQs", count: branchFilteredPapers.length },
     { key: "playlists", label: "Chapter playlists", count: totalVideos },
     { key: "playbooks", label: "Playbooks & notes" },
   ];
@@ -136,7 +203,8 @@ export function CourseHubTabs({
                 {course.title}
               </h1>
               <p className="text-[14px] text-[#4b5563] dark:text-[#cbd5e1]">
-                {papers.length} {papers.length === 1 ? "paper" : "papers"} ·{" "}
+                {branchFilteredPapers.length}{" "}
+                {branchFilteredPapers.length === 1 ? "paper" : "papers"} ·{" "}
                 {unitGroups.length} {unitGroups.length === 1 ? "unit" : "units"}
               </p>
             </div>
@@ -213,12 +281,43 @@ export function CourseHubTabs({
         </div>
 
         {activeTab === "pyqs" && (
-          <section role="tabpanel" aria-label="PYQs">
+          <section role="tabpanel" aria-label="PYQs" className="space-y-4">
+            {isMultiBranch && (
+              <div
+                role="group"
+                aria-label="Filter papers by branch"
+                className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5"
+              >
+                <span className="shrink-0 text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
+                  Branch
+                </span>
+                {(["All", ...courseBranches] as const).map((branch) => {
+                  const active = selectedBranch === branch;
+                  return (
+                    <button
+                      key={branch}
+                      type="button"
+                      onClick={() => handleBranchChange(branch)}
+                      aria-pressed={active}
+                      className={`h-8 shrink-0 rounded-lg border px-3 text-[13px] transition-colors ${
+                        active
+                          ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8] dark:border-[#3b82f6] dark:bg-[#172554] dark:text-[#93c5fd]"
+                          : "border-[#e5e7eb] bg-white text-[#4b5563] hover:bg-[#f8fafc] hover:text-[#111827] dark:border-[#1f2937] dark:bg-[#111827] dark:text-[#cbd5e1] dark:hover:bg-[#1f2937] dark:hover:text-[#f3f4f6]"
+                      }`}
+                    >
+                      {branch}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             <PyqExplorer
-              papers={papers}
-              professors={professors}
-              years={years}
+              papers={branchFilteredPapers}
+              professors={branchFilteredProfessors}
+              years={branchFilteredYears}
               showCourseCode={false}
+              showBranchTag={isMultiBranch && selectedBranch === "All"}
             />
           </section>
         )}
