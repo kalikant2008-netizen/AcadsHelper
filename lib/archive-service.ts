@@ -17,6 +17,7 @@ import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import type {
   ChapterVideo,
   Course,
+  CourseApproachGuide,
   CourseCategory,
   CourseWithCounts,
   ExamType,
@@ -40,6 +41,7 @@ interface CourseRow {
   credits: number;
   ltp?: string | null;
   category?: string | null;
+  approach_guide?: CourseApproachGuide | null;
 }
 
 interface ProfessorRow {
@@ -228,6 +230,7 @@ function mapCourse(row: CourseRow): Course {
     credits: Number(row.credits),
     ltp: row.ltp ?? "",
     category: normalizeCategory(row.category ?? "Core"),
+    approachGuide: row.approach_guide ?? null,
   };
 }
 
@@ -377,6 +380,15 @@ const PLAYBOOK_COLUMNS =
 /* -------------------------------------------------------------------------- */
 /* Helpers                                                                    */
 /* -------------------------------------------------------------------------- */
+
+function sortPlaybooksByTitle(playbooks: TopperPlaybook[]): TopperPlaybook[] {
+  return [...playbooks].sort((a, b) =>
+    a.title.localeCompare(b.title, undefined, {
+      numeric: true,
+      sensitivity: "base",
+    })
+  );
+}
 
 function buildCountMap(
   rows: Array<{ course_code?: string | null }> | null | undefined
@@ -678,9 +690,11 @@ export async function getCourseHubByCode(
 
   const playbooks = playbooksRes.error
     ? []
-    : ((playbooksRes.data ?? []) as TopperPlaybookRow[])
-        .filter(isApprovedRow)
-        .map((row) => mapPlaybook(row, courseCodeById));
+    : sortPlaybooksByTitle(
+        ((playbooksRes.data ?? []) as TopperPlaybookRow[])
+          .filter(isApprovedRow)
+          .map((row) => mapPlaybook(row, courseCodeById))
+      );
 
   const profIds = new Set(pyqs.map((p) => p.professorId).filter(Boolean));
   const professors = allProfessors.filter((p) => profIds.has(p.id));
@@ -854,9 +868,11 @@ export async function getAllApprovedPlaybooks(): Promise<TopperPlaybook[]> {
       return getMockPlaybooks();
     }
 
-    return ((data ?? []) as TopperPlaybookRow[])
-      .filter(isApprovedRow)
-      .map((row) => mapPlaybook(row, new Map()));
+    return sortPlaybooksByTitle(
+      ((data ?? []) as TopperPlaybookRow[])
+        .filter(isApprovedRow)
+        .map((row) => mapPlaybook(row, new Map()))
+    );
   } catch (err) {
     warnFallbackOnce(
       "supabase-playbooks-exception",

@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import { ChapterPlaylistList } from "@/components/chapter-playlist-list";
+import { CourseApproachCard } from "@/components/course-approach-card";
+import { PinCourseButton } from "@/components/pin-course-button";
 import { PlaybookCard } from "@/components/playbook-card";
 import { PyqExplorer } from "@/components/pyq-explorer";
 import type {
   ChapterVideo,
+  Course,
   Professor,
   PyqPaper,
   TopperPlaybook,
@@ -23,7 +27,12 @@ function normalizeTab(raw: string | null): CourseTabKey {
   return "pyqs";
 }
 
+function isLectureNoteRow(playbook: TopperPlaybook): boolean {
+  return playbook.tips.length === 0 || playbook.batch === "Lecture Notes";
+}
+
 interface CourseHubTabsProps {
+  course?: Course;
   courseCode: string;
   courseTitle: string;
   papers: PyqPaper[];
@@ -39,6 +48,7 @@ interface CourseHubTabsProps {
 }
 
 export function CourseHubTabs({
+  course,
   courseTitle,
   papers,
   professors,
@@ -48,6 +58,7 @@ export function CourseHubTabs({
   totalVideos,
 }: CourseHubTabsProps) {
   const searchParams = useSearchParams();
+  const tabsRef = useRef<HTMLDivElement>(null);
   const [activeTab, setActiveTab] = useState<CourseTabKey>(() =>
     normalizeTab(searchParams.get("tab"))
   );
@@ -63,13 +74,22 @@ export function CourseHubTabs({
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  const handleTabChange = (tab: CourseTabKey) => {
-    if (tab === activeTab) return;
-    setActiveTab(tab);
+  const handleTabChange = (tab: CourseTabKey, scrollToTabs = false) => {
+    if (tab !== activeTab) {
+      setActiveTab(tab);
 
-    const url = new URL(window.location.href);
-    url.searchParams.set("tab", tab);
-    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", tab);
+      window.history.replaceState(
+        null,
+        "",
+        url.pathname + url.search + url.hash
+      );
+    }
+
+    if (scrollToTabs && tabsRef.current) {
+      tabsRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
 
   const tabs: Array<{
@@ -82,81 +102,241 @@ export function CourseHubTabs({
     { key: "playbooks", label: "Playbooks & notes", count: playbooks.length },
   ];
 
+  const approachGuide = course?.approachGuide ?? null;
+  const lectureNotes = playbooks.filter(isLectureNoteRow);
+  const seniorPlaybooks = playbooks.filter((pb) => !isLectureNoteRow(pb));
+
+  const metaLine = course
+    ? [
+        course.code,
+        `${course.credits} credits`,
+        `Sem ${course.semester}`,
+        course.branches.join(" · "),
+        `L-T-P ${course.ltp}`,
+        course.category,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : "";
+
   return (
-    <div className="space-y-6">
-      {/* Clean segmented underline tabs */}
-      <div
-        role="tablist"
-        aria-label="Course sections"
-        className="no-scrollbar flex flex-nowrap items-center gap-6 overflow-x-auto border-b border-[#e5e7eb]"
-      >
-        {tabs.map((tab) => {
-          const isActive = activeTab === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => handleTabChange(tab.key)}
-              className={`-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 pb-3 text-[14px] transition-colors ${
-                isActive
-                  ? "border-[#2563eb] font-semibold text-[#2563eb]"
-                  : "border-transparent font-medium text-[#4b5563] hover:text-[#111827]"
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span
-                className={`text-[13px] font-normal ${
-                  isActive ? "text-[#2563eb]/80" : "text-[#6b7280]"
-                }`}
-              >
-                {tab.count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {activeTab === "pyqs" && (
-        <section role="tabpanel" aria-label="PYQs">
-          <PyqExplorer
-            papers={papers}
-            professors={professors}
-            years={years}
-            showCourseCode={false}
-          />
-        </section>
-      )}
-
-      {activeTab === "playlists" && (
-        <section role="tabpanel" aria-label="Chapter playlists">
-          <ChapterPlaylistList units={unitGroups} />
-        </section>
-      )}
-
-      {activeTab === "playbooks" && (
-        <section role="tabpanel" aria-label="Playbooks and notes">
-          {playbooks.length === 0 ? (
-            <div className="rounded-xl border border-[#e5e7eb] bg-[#f8fafc] px-6 py-10 text-center">
+    <div className="space-y-8">
+      {/* Course Header card with integrated slim approach strip */}
+      {course && (
+        <section
+          className="overflow-hidden rounded-xl border border-[#e5e7eb] bg-[#f8fafc]"
+          aria-label="Course summary"
+        >
+          <div className="flex flex-col gap-5 p-6 sm:flex-row sm:items-start sm:justify-between">
+            <div className="space-y-2">
+              <p className="text-[13px] font-medium text-[#6b7280]">
+                {metaLine}
+              </p>
+              <h1 className="font-display text-[30px] leading-tight font-bold tracking-[-0.02em] text-[#111827] sm:text-[34px]">
+                {course.title}
+              </h1>
               <p className="text-[14px] text-[#4b5563]">
-                No senior playbooks for this course yet.
+                {papers.length} {papers.length === 1 ? "paper" : "papers"} ·{" "}
+                {unitGroups.length} {unitGroups.length === 1 ? "unit" : "units"}{" "}
+                · {playbooks.length}{" "}
+                {playbooks.length === 1 ? "playbook" : "playbooks"}
               </p>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {playbooks.map((pb) => (
-                <PlaybookCard
-                  key={pb.id}
-                  playbook={pb}
-                  courseTitle={courseTitle}
-                  showCourseLink={false}
-                />
-              ))}
+
+            <div className="self-start">
+              <PinCourseButton
+                courseCode={course.code}
+                courseTitle={course.title}
+              />
+            </div>
+          </div>
+
+          {approachGuide && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e5e7eb] bg-white px-6 py-3">
+              <p className="text-[13px] text-[#4b5563]">
+                <span className="font-medium text-[#111827]">
+                  {approachGuide.difficulty}
+                </span>
+                <span className="mx-2 text-[#d1d5db]">·</span>
+                <span>{approachGuide.primarySource}</span>
+              </p>
+              <button
+                type="button"
+                onClick={() => handleTabChange("playbooks", true)}
+                className="inline-flex items-center gap-1 text-[13px] font-medium text-[#2563eb] transition-colors hover:text-[#1d4ed8]"
+              >
+                <span>Read senior approach</span>
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+              </button>
             </div>
           )}
         </section>
       )}
+
+      {/* Tabs + active panel */}
+      <div ref={tabsRef} className="scroll-mt-20 space-y-6">
+        <div
+          role="tablist"
+          aria-label="Course sections"
+          className="no-scrollbar flex flex-nowrap items-center gap-6 overflow-x-auto border-b border-[#e5e7eb]"
+        >
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => handleTabChange(tab.key)}
+                className={`-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 pb-3 text-[14px] transition-colors ${
+                  isActive
+                    ? "border-[#2563eb] font-semibold text-[#2563eb]"
+                    : "border-transparent font-medium text-[#4b5563] hover:text-[#111827]"
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span
+                  className={`text-[13px] font-normal ${
+                    isActive ? "text-[#2563eb]/80" : "text-[#6b7280]"
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {activeTab === "pyqs" && (
+          <section role="tabpanel" aria-label="PYQs">
+            <PyqExplorer
+              papers={papers}
+              professors={professors}
+              years={years}
+              showCourseCode={false}
+            />
+          </section>
+        )}
+
+        {activeTab === "playlists" && (
+          <section role="tabpanel" aria-label="Chapter playlists">
+            <ChapterPlaylistList units={unitGroups} />
+          </section>
+        )}
+
+        {activeTab === "playbooks" && (
+          <section
+            role="tabpanel"
+            aria-label="Playbooks and notes"
+            className="space-y-8"
+          >
+            {/* a) Course Approach Strategy Card */}
+            {approachGuide ? (
+              <CourseApproachCard guide={approachGuide} />
+            ) : (
+              <p className="text-[14px] text-[#6b7280]">
+                Senior strategy guide for this course is coming soon.
+              </p>
+            )}
+
+            {/* b) Lecture Notes & Handouts (compact hairline rows) */}
+            {lectureNotes.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="font-display text-[17px] font-semibold text-[#111827]">
+                    Lecture notes &amp; handouts
+                  </h2>
+                  <span className="text-[13px] text-[#6b7280]">
+                    {lectureNotes.length}{" "}
+                    {lectureNotes.length === 1 ? "file" : "files"}
+                  </span>
+                </div>
+
+                <div className="divide-y divide-[#e5e7eb] border-y border-[#e5e7eb] bg-white">
+                  {lectureNotes.map((note) => (
+                    <div
+                      key={note.id}
+                      className="flex flex-col gap-3 px-2 py-3.5 transition-colors hover:bg-[#f8fafc] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-3"
+                    >
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <p className="text-[15px] font-semibold text-[#111827]">
+                          {note.title}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-[#6b7280]">
+                          {note.professorName && (
+                            <span>{note.professorName}</span>
+                          )}
+                          <span className="inline-flex items-center gap-1.5">
+                            <span
+                              aria-hidden="true"
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                note.verified ? "bg-[#16a34a]" : "bg-[#d97706]"
+                              }`}
+                            />
+                            <span>
+                              {note.verified ? "Verified" : "Pending review"}
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+
+                      {note.notesPdfUrl && (
+                        <a
+                          href={note.notesPdfUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#d1d5db] bg-white px-3.5 text-[13px] font-medium text-[#111827] transition-colors hover:border-[#2563eb] hover:text-[#2563eb]"
+                        >
+                          <span>Open PDF</span>
+                          <ExternalLink
+                            className="h-3.5 w-3.5"
+                            strokeWidth={1.75}
+                          />
+                        </a>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* c) Senior Playbooks & Tips (tip cards) */}
+            {seniorPlaybooks.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="font-display text-[17px] font-semibold text-[#111827]">
+                    Senior playbooks &amp; tips
+                  </h2>
+                  <span className="text-[13px] text-[#6b7280]">
+                    {seniorPlaybooks.length}{" "}
+                    {seniorPlaybooks.length === 1 ? "guide" : "guides"}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {seniorPlaybooks.map((pb) => (
+                    <PlaybookCard
+                      key={pb.id}
+                      playbook={pb}
+                      courseTitle={courseTitle}
+                      showCourseLink={false}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {lectureNotes.length === 0 && seniorPlaybooks.length === 0 && (
+              <div className="rounded-xl border border-[#e5e7eb] bg-[#f8fafc] px-6 py-8 text-center">
+                <p className="text-[14px] text-[#4b5563]">
+                  No lecture notes or senior playbooks uploaded yet.
+                </p>
+              </div>
+            )}
+          </section>
+        )}
+      </div>
     </div>
   );
 }

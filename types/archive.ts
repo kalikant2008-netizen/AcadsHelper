@@ -4,6 +4,17 @@ export type ExamType = "END_SEM" | "MID_SEM" | "QUIZ";
 
 export type VideoFormat = "ONE_SHOT" | "PLAYLIST";
 
+export interface CourseApproachGuide {
+  difficulty: string;
+  scoring: string;
+  primarySource: string;
+  overview: string;
+  professorTendencies: string[];
+  safePath: string[];
+  topperPath: string[];
+  updatedBy?: string;
+}
+
 export interface Course {
   id: string;
   code: string;
@@ -13,6 +24,7 @@ export interface Course {
   credits: number;
   ltp: string;
   category: CourseCategory;
+  approachGuide?: CourseApproachGuide | null;
 }
 
 export interface Professor {
