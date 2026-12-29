@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Upload, X } from "lucide-react";
-import { submitResource } from "@/lib/archive-service";
+import { submitResource, validatePdfFile } from "@/lib/archive-service";
 import type { Course, ExamType, Professor, VideoFormat } from "@/types/archive";
 
 type ResourceKind = "PYQ" | "YOUTUBE" | "NOTES";
@@ -193,8 +193,11 @@ export function SubmitModal({
       }
     }
 
-    if (pdfFile && pdfFile.type !== "application/pdf") {
-      nextErrors.pdfFile = "Only PDF files are supported.";
+    if (kind !== "YOUTUBE" && pdfFile) {
+      const pdfError = await validatePdfFile(pdfFile);
+      if (pdfError) {
+        nextErrors.pdfFile = pdfError;
+      }
     }
 
     setErrors(nextErrors);

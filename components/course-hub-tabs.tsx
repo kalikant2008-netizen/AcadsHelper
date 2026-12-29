@@ -95,11 +95,11 @@ export function CourseHubTabs({
   const tabs: Array<{
     key: CourseTabKey;
     label: string;
-    count: number;
+    count?: number;
   }> = [
     { key: "pyqs", label: "PYQs", count: papers.length },
     { key: "playlists", label: "Chapter playlists", count: totalVideos },
-    { key: "playbooks", label: "Playbooks & notes", count: playbooks.length },
+    { key: "playbooks", label: "Playbooks & notes" },
   ];
 
   const approachGuide = course?.approachGuide ?? null;
@@ -137,9 +137,7 @@ export function CourseHubTabs({
               </h1>
               <p className="text-[14px] text-[#4b5563] dark:text-[#cbd5e1]">
                 {papers.length} {papers.length === 1 ? "paper" : "papers"} ·{" "}
-                {unitGroups.length} {unitGroups.length === 1 ? "unit" : "units"}{" "}
-                · {playbooks.length}{" "}
-                {playbooks.length === 1 ? "playbook" : "playbooks"}
+                {unitGroups.length} {unitGroups.length === 1 ? "unit" : "units"}
               </p>
             </div>
 
@@ -198,15 +196,17 @@ export function CourseHubTabs({
                 }`}
               >
                 <span>{tab.label}</span>
-                <span
-                  className={`text-[13px] font-normal ${
-                    isActive
-                      ? "text-[#2563eb]/80 dark:text-[#60a5fa]/80"
-                      : "text-[#6b7280] dark:text-[#9ca3af]"
-                  }`}
-                >
-                  {tab.count}
-                </span>
+                {typeof tab.count === "number" && (
+                  <span
+                    className={`text-[13px] font-normal ${
+                      isActive
+                        ? "text-[#2563eb]/80 dark:text-[#60a5fa]/80"
+                        : "text-[#6b7280] dark:text-[#9ca3af]"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                )}
               </button>
             );
           })}

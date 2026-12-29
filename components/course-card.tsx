@@ -14,7 +14,6 @@ export function CourseCard({ course, compact = false }: CourseCardProps) {
   const resourceSummary = [
     `${course.pyqCount} ${course.pyqCount === 1 ? "paper" : "papers"}`,
     `${course.chapterCount} ${course.chapterCount === 1 ? "unit" : "units"}`,
-    `${course.playbookCount} ${course.playbookCount === 1 ? "playbook" : "playbooks"}`,
   ].join(" · ");
 
   const metaSummary = [

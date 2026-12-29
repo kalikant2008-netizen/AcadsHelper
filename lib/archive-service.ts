@@ -1035,6 +1035,41 @@ export async function getArchiveSearchData(): Promise<{
 /* Public write API                                                           */
 /* -------------------------------------------------------------------------- */
 
+export const MAX_PDF_SIZE_BYTES = 15 * 1024 * 1024; // 15 MB
+
+/**
+ * Validates that an attached file is a real PDF within the 15 MB limit.
+ * Checks extension, MIME type, size, and the leading `%PDF-` magic bytes.
+ */
+export async function validatePdfFile(file: File): Promise<string | null> {
+  if (!file.name.toLowerCase().endsWith(".pdf")) {
+    return "File must have a .pdf extension.";
+  }
+
+  if (file.type !== "application/pdf") {
+    return "Only PDF files (application/pdf) are supported.";
+  }
+
+  if (file.size === 0) {
+    return "The selected PDF file is empty.";
+  }
+
+  if (file.size > MAX_PDF_SIZE_BYTES) {
+    return "PDF file must be 15 MB or smaller.";
+  }
+
+  try {
+    const header = await file.slice(0, 5).text();
+    if (header !== "%PDF-") {
+      return "The selected file does not appear to be a valid PDF.";
+    }
+  } catch {
+    return "Could not read the selected file to verify it is a valid PDF.";
+  }
+
+  return null;
+}
+
 export async function submitResource(
   payload: SubmitResourcePayload
 ): Promise<ServiceMutationResult> {
@@ -1050,6 +1085,14 @@ export async function submitResource(
   let resolvedUrl = payload.resourceUrl?.trim() || null;
 
   if (payload.pdfFile) {
+    const pdfError = await validatePdfFile(payload.pdfFile);
+    if (pdfError) {
+      return {
+        ok: false,
+        error: pdfError,
+      };
+    }
+
     const safeName = sanitizeFilename(payload.pdfFile.name);
     const courseSegment = payload.courseCode
       .trim()
@@ -1060,7 +1103,7 @@ export async function submitResource(
     const { error: uploadError } = await supabase.storage
       .from("pyq-pdfs")
       .upload(uploadedPath, payload.pdfFile, {
-        contentType: payload.pdfFile.type || "application/pdf",
+        contentType: "application/pdf",
         upsert: false,
       });
 
@@ -1096,11 +1139,8 @@ export async function submitResource(
     status: "pending",
   };
 
-  const { data, error } = await supabase
-    .from("submissions")
-    .insert(record)
-    .select("id")
-    .maybeSingle();
+  // Omit .select() so PostgREST does not require public SELECT RLS on submissions.
+  const { error } = await supabase.from("submissions").insert(record);
 
   if (error) {
     return {
@@ -1112,7 +1152,6 @@ export async function submitResource(
 
   return {
     ok: true,
-    id: data?.id ? String(data.id) : undefined,
     filePath: uploadedPath,
   };
 }
