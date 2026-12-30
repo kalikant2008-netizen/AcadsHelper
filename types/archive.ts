@@ -13,6 +13,9 @@ export interface CourseApproachGuide {
   safePath: string[];
   topperPath: string[];
   updatedBy?: string;
+  branchOverrides?: Partial<
+    Record<string, Partial<Omit<CourseApproachGuide, "branchOverrides">>>
+  >;
 }
 
 export interface Course {

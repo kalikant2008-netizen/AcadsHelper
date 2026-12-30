@@ -9,6 +9,7 @@ import { PinCourseButton } from "@/components/pin-course-button";
 import { PlaybookCard } from "@/components/playbook-card";
 import { PyqExplorer } from "@/components/pyq-explorer";
 import { SegmentedTabs } from "@/components/segmented-tabs";
+import { resolveApproachGuide } from "@/lib/archive-service";
 import type {
   ChapterVideo,
   Course,
@@ -192,7 +193,8 @@ export function CourseHubTabs({
     [courseBranches]
   );
 
-  const approachGuide = course?.approachGuide ?? null;
+  const rawApproachGuide = course?.approachGuide ?? null;
+  const approachGuide = resolveApproachGuide(rawApproachGuide, selectedBranch);
   const lectureNotes = playbooks.filter(isLectureNoteRow);
   const seniorPlaybooks = playbooks.filter((pb) => !isLectureNoteRow(pb));
 
@@ -277,15 +279,16 @@ export function CourseHubTabs({
             onChange={(next) => handleTabChange(next)}
           />
 
-          {activeTab === "pyqs" && isMultiBranch && (
-            <SegmentedTabs
-              layoutId="course-hub-branch-pill"
-              ariaLabel="Filter papers by branch"
-              options={branchOptions}
-              value={selectedBranch}
-              onChange={handleBranchChange}
-            />
-          )}
+          {(activeTab === "pyqs" || activeTab === "playbooks") &&
+            isMultiBranch && (
+              <SegmentedTabs
+                layoutId="course-hub-branch-pill"
+                ariaLabel="Filter papers by branch"
+                options={branchOptions}
+                value={selectedBranch}
+                onChange={handleBranchChange}
+              />
+            )}
         </div>
 
         {activeTab === "pyqs" && (
@@ -312,8 +315,11 @@ export function CourseHubTabs({
             aria-label="Playbooks and notes"
             className="space-y-8"
           >
-            {approachGuide ? (
-              <CourseApproachCard guide={approachGuide} />
+            {rawApproachGuide ? (
+              <CourseApproachCard
+                guide={rawApproachGuide}
+                activeBranch={selectedBranch}
+              />
             ) : (
               <div className="soft-card px-6 py-6">
                 <p className="text-[14.5px] text-muted">

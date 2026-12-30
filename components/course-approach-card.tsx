@@ -1,16 +1,30 @@
+import { resolveApproachGuide } from "@/lib/archive-service";
 import type { CourseApproachGuide } from "@/types/archive";
 
 interface CourseApproachCardProps {
   guide: CourseApproachGuide;
+  activeBranch?: string | null;
 }
 
-export function CourseApproachCard({ guide }: CourseApproachCardProps) {
+export function CourseApproachCard({
+  guide,
+  activeBranch,
+}: CourseApproachCardProps) {
+  const normalizedBranch = activeBranch?.trim().toUpperCase();
+  const hasBranchOverride = Boolean(
+    normalizedBranch &&
+      normalizedBranch !== "ALL" &&
+      guide.branchOverrides?.[normalizedBranch]
+  );
+  const resolved = resolveApproachGuide(guide, activeBranch) ?? guide;
+
   const hasTendencies =
-    Array.isArray(guide.professorTendencies) &&
-    guide.professorTendencies.length > 0;
-  const hasSafePath = Array.isArray(guide.safePath) && guide.safePath.length > 0;
+    Array.isArray(resolved.professorTendencies) &&
+    resolved.professorTendencies.length > 0;
+  const hasSafePath =
+    Array.isArray(resolved.safePath) && resolved.safePath.length > 0;
   const hasTopperPath =
-    Array.isArray(guide.topperPath) && guide.topperPath.length > 0;
+    Array.isArray(resolved.topperPath) && resolved.topperPath.length > 0;
 
   return (
     <article
@@ -25,8 +39,19 @@ export function CourseApproachCard({ guide }: CourseApproachCardProps) {
             How to approach this course
           </h2>
         </div>
-        {guide.updatedBy && (
-          <span className="pill-badge pill-neutral">{guide.updatedBy}</span>
+        {(hasBranchOverride || resolved.updatedBy) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {hasBranchOverride && normalizedBranch && (
+              <span className="pill-badge pill-neutral">
+                {normalizedBranch} Guide
+              </span>
+            )}
+            {resolved.updatedBy && (
+              <span className="pill-badge pill-neutral">
+                {resolved.updatedBy}
+              </span>
+            )}
+          </div>
         )}
       </div>
 
@@ -35,27 +60,27 @@ export function CourseApproachCard({ guide }: CourseApproachCardProps) {
         <div className="rounded-2xl bg-surface/80 p-4">
           <p className="text-[12.5px] text-muted">Difficulty</p>
           <p className="mt-1 text-[14.5px] font-medium text-ink">
-            {guide.difficulty}
+            {resolved.difficulty}
           </p>
         </div>
         <div className="rounded-2xl bg-surface/80 p-4">
           <p className="text-[12.5px] text-muted">Scoring</p>
           <p className="mt-1 text-[14.5px] font-medium text-ink">
-            {guide.scoring}
+            {resolved.scoring}
           </p>
         </div>
         <div className="rounded-2xl bg-surface/80 p-4">
           <p className="text-[12.5px] text-muted">Primary source</p>
           <p className="mt-1 text-[14.5px] font-medium text-ink">
-            {guide.primarySource}
+            {resolved.primarySource}
           </p>
         </div>
       </div>
 
       {/* Overview */}
-      {guide.overview && (
+      {resolved.overview && (
         <p className="mt-6 max-w-[62ch] text-[15.5px] leading-[1.68] text-body">
-          {guide.overview}
+          {resolved.overview}
         </p>
       )}
 
@@ -66,7 +91,7 @@ export function CourseApproachCard({ guide }: CourseApproachCardProps) {
             Professor &amp; exam tendencies
           </h3>
           <ul className="max-w-[62ch] space-y-2.5 text-[14.5px] leading-[1.6] text-body">
-            {guide.professorTendencies.map((item, idx) => (
+            {resolved.professorTendencies.map((item, idx) => (
               <li key={`${idx}-${item}`} className="flex items-start gap-3">
                 <span
                   aria-hidden="true"
@@ -93,7 +118,7 @@ export function CourseApproachCard({ guide }: CourseApproachCardProps) {
                 </h3>
               </div>
               <ul className="max-w-[58ch] space-y-2 text-[14.5px] leading-[1.6] text-body">
-                {guide.safePath.map((item, idx) => (
+                {resolved.safePath.map((item, idx) => (
                   <li key={`${idx}-${item}`} className="flex items-start gap-2.5">
                     <span
                       aria-hidden="true"
@@ -117,7 +142,7 @@ export function CourseApproachCard({ guide }: CourseApproachCardProps) {
                 </h3>
               </div>
               <ul className="max-w-[58ch] space-y-2 text-[14.5px] leading-[1.6] text-body">
-                {guide.topperPath.map((item, idx) => (
+                {resolved.topperPath.map((item, idx) => (
                   <li key={`${idx}-${item}`} className="flex items-start gap-2.5">
                     <span
                       aria-hidden="true"

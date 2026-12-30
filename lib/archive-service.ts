@@ -1256,3 +1256,29 @@ export async function reportIssue(
     id: data?.id ? String(data.id) : undefined,
   };
 }
+
+/**
+ * Resolve a course approach guide for the active branch.
+ * Falls back to the base guide untouched when no matching override exists.
+ */
+export function resolveApproachGuide(
+  guide: CourseApproachGuide | null | undefined,
+  activeBranch?: string | null
+): CourseApproachGuide | null {
+  if (!guide) return null;
+
+  const normalizedBranch = activeBranch?.trim().toUpperCase();
+  if (
+    !normalizedBranch ||
+    normalizedBranch === "ALL" ||
+    !guide.branchOverrides?.[normalizedBranch]
+  ) {
+    return guide;
+  }
+
+  const { branchOverrides, ...baseGuide } = guide;
+  return {
+    ...baseGuide,
+    ...branchOverrides[normalizedBranch],
+  };
+}
