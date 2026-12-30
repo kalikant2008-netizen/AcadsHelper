@@ -3,60 +3,362 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  /* Colors */
-  --color-canvas: #ffffff;
-  --color-surface: #f8fafc;
-  --color-border: #e5e7eb;
-  --color-border-strong: #d1d5db;
-  --color-ink: #111827;
-  --color-body: #4b5563;
-  --color-muted: #6b7280;
-  --color-brand: #2563eb;
-  --color-brand-hover: #1d4ed8;
-  --color-brand-soft: #eff6ff;
-  --color-wordmark-warm: #ea580c;
-  --color-success: #16a34a;
-  --color-warning: #d97706;
-  --color-danger: #dc2626;
+  /* Semantic Editorial Surface Colors */
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-hairline: var(--hairline);
+  --color-coral: var(--coral);
+  --color-coral-hover: var(--coral-hover);
+  --color-coral-ink: var(--coral-ink);
+  --color-danger: var(--danger);
 
   /* Fonts (bound to next/font/google CSS variables in layout.tsx) */
-  --font-display: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
 
-  /* Popover shadow */
-  --shadow-popover: 0 4px 16px rgba(17, 24, 39, 0.08), 0 1px 3px rgba(17, 24, 39, 0.04);
+  /* Soft Elevation */
+  --shadow-soft: var(--card-shadow);
+  --shadow-soft-hover: var(--card-shadow-hover);
+  --shadow-float: var(--float-shadow);
 }
 
 :root {
   color-scheme: light;
+  --canvas: #fcfbfa;
+  --surface: #f5f3f0;
+  --card: #ffffff;
+  --ink: #221f1d;
+  --body: #4a4541;
+  --muted: #6b6560;
+  --hairline: rgba(34, 31, 29, 0.08);
+  --hairline-strong: rgba(34, 31, 29, 0.14);
+
+  --coral: #ff5924;
+  --coral-hover: #eb4b17;
+  --coral-ink: #ffffff;
+  --danger: #b42318;
+
+  --nav-bg: rgba(252, 251, 250, 0.78);
+  --nav-border: rgba(34, 31, 29, 0.08);
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-border: rgba(34, 31, 29, 0.1);
+  --track-bg: #f1eeea;
+  --track-active: #221f1d;
+  --track-active-ink: #fcfbfa;
+
+  --card-shadow: 0 2px 16px rgba(34, 31, 29, 0.045), 0 0 0 1px rgba(34, 31, 29, 0.055);
+  --card-shadow-hover: 0 10px 30px rgba(34, 31, 29, 0.075), 0 0 0 1px rgba(34, 31, 29, 0.08);
+  --float-shadow: 0 20px 60px rgba(34, 31, 29, 0.1), 0 0 0 1px rgba(34, 31, 29, 0.06);
 }
 
 .dark {
   color-scheme: dark;
-  --color-canvas: #0b0f17;
-  --color-surface: #111827;
-  --color-border: #1f2937;
-  --color-border-strong: #334155;
-  --color-ink: #f3f4f6;
-  --color-body: #cbd5e1;
-  --color-muted: #9ca3af;
-  --color-brand-soft: #172554;
-  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+  --canvas: #111014;
+  --surface: #18161c;
+  --card: #1e1c24;
+  --ink: #f3efea;
+  --body: #cdc6c0;
+  --muted: #a19a96;
+  --hairline: rgba(243, 239, 234, 0.09);
+  --hairline-strong: rgba(243, 239, 234, 0.16);
+
+  --coral: #ff6e40;
+  --coral-hover: #ff8259;
+  --coral-ink: #111014;
+  --danger: #f5958f;
+
+  --nav-bg: rgba(24, 22, 28, 0.78);
+  --nav-border: rgba(243, 239, 234, 0.09);
+  --glass-bg: rgba(30, 28, 36, 0.68);
+  --glass-border: rgba(243, 239, 234, 0.12);
+  --track-bg: #1c1a22;
+  --track-active: #f3efea;
+  --track-active-ink: #111014;
+
+  --card-shadow: 0 2px 18px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --card-shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --float-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
+html,
 body {
-  background-color: var(--color-canvas);
-  color: var(--color-ink);
+  background-color: var(--canvas);
+  color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-optical-sizing: auto;
+  overflow-x: clip;
 }
 
-.hero-wash {
-  background: linear-gradient(180deg, #eff6ff 0%, #f8fbff 220px, #ffffff 420px);
+/* Smooth optical serif helper */
+.font-editorial {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  font-weight: 400;
 }
 
-.dark .hero-wash {
-  background: linear-gradient(180deg, #111c33 0%, #0d1424 220px, #0b0f17 420px);
+/* Organic luminous radial mesh halo behind the homepage hero */
+.hero-mesh-halo {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--canvas);
+}
+
+.hero-mesh-orb {
+  position: absolute;
+  inset: -14% -8% -8% -8%;
+  pointer-events: none;
+  background:
+    radial-gradient(36% 42% at 50% 42%, #fcfbfa 0%, rgba(252, 251, 250, 0.86) 44%, rgba(252, 251, 250, 0) 78%),
+    radial-gradient(32% 38% at 22% 38%, rgba(255, 196, 138, 0.62) 0%, rgba(255, 196, 138, 0) 72%),
+    radial-gradient(30% 36% at 78% 36%, rgba(201, 184, 255, 0.62) 0%, rgba(201, 184, 255, 0) 72%),
+    radial-gradient(30% 34% at 35% 68%, rgba(255, 158, 125, 0.5) 0%, rgba(255, 158, 125, 0) 72%),
+    radial-gradient(34% 38% at 68% 66%, rgba(247, 178, 217, 0.55) 0%, rgba(247, 178, 217, 0) 72%),
+    radial-gradient(48% 36% at 50% 8%, rgba(247, 178, 217, 0.34) 0%, rgba(247, 178, 217, 0) 70%);
+  transform-origin: center center;
+}
+
+.dark .hero-mesh-orb {
+  background:
+    radial-gradient(36% 42% at 50% 42%, #111014 0%, rgba(17, 16, 20, 0.82) 44%, rgba(17, 16, 20, 0) 78%),
+    radial-gradient(32% 38% at 22% 38%, rgba(235, 138, 92, 0.22) 0%, rgba(235, 138, 92, 0) 72%),
+    radial-gradient(30% 36% at 78% 36%, rgba(140, 118, 224, 0.24) 0%, rgba(140, 118, 224, 0) 72%),
+    radial-gradient(30% 34% at 35% 68%, rgba(214, 114, 102, 0.2) 0%, rgba(214, 114, 102, 0) 72%),
+    radial-gradient(34% 38% at 68% 66%, rgba(196, 116, 164, 0.21) 0%, rgba(196, 116, 164, 0) 72%),
+    radial-gradient(48% 36% at 50% 8%, rgba(118, 96, 178, 0.18) 0%, rgba(118, 96, 178, 0) 70%);
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .hero-mesh-orb {
+    animation: mesh-breathe 14s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+  }
+}
+
+@keyframes mesh-breathe {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 0.94;
+  }
+  100% {
+    transform: scale(1.045) translate3d(0, -1%, 0);
+    opacity: 1;
+  }
+}
+
+/* Soft tinted halo behind inner page headers */
+.page-soft-header {
+  background:
+    radial-gradient(45% 90% at 15% 0%, rgba(255, 196, 138, 0.2) 0%, transparent 70%),
+    radial-gradient(45% 90% at 88% 0%, rgba(201, 184, 255, 0.2) 0%, transparent 70%),
+    var(--canvas);
+}
+
+.dark .page-soft-header {
+  background:
+    radial-gradient(45% 90% at 15% 0%, rgba(235, 138, 92, 0.1) 0%, transparent 70%),
+    radial-gradient(45% 90% at 88% 0%, rgba(140, 118, 224, 0.12) 0%, transparent 70%),
+    var(--canvas);
+}
+
+/* Soft elevated card */
+.soft-card {
+  background-color: var(--card);
+  border-radius: 20px;
+  box-shadow: var(--card-shadow);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, background-color 200ms ease;
+}
+
+.soft-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--card-shadow-hover);
+}
+
+/* Mymind-style pastel outlined pill badges */
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border-radius: 9999px;
+  border-width: 1px;
+  border-style: solid;
+  padding: 0.2rem 0.7rem;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pill-amber {
+  background-color: rgba(255, 246, 226, 0.85);
+  border-color: rgba(224, 174, 82, 0.52);
+  color: #84550d;
+}
+.dark .pill-amber {
+  background-color: rgba(245, 184, 75, 0.12);
+  border-color: rgba(245, 184, 75, 0.34);
+  color: #f7cf82;
+}
+
+.pill-rose {
+  background-color: rgba(253, 240, 246, 0.88);
+  border-color: rgba(224, 152, 182, 0.55);
+  color: #8d3155;
+}
+.dark .pill-rose {
+  background-color: rgba(240, 155, 184, 0.12);
+  border-color: rgba(240, 155, 184, 0.34);
+  color: #f6c0d3;
+}
+
+.pill-violet {
+  background-color: rgba(244, 240, 255, 0.88);
+  border-color: rgba(181, 161, 236, 0.58);
+  color: #4c3690;
+}
+.dark .pill-violet {
+  background-color: rgba(185, 166, 245, 0.12);
+  border-color: rgba(185, 166, 245, 0.34);
+  color: #d6cafa;
+}
+
+.pill-teal {
+  background-color: rgba(238, 250, 248, 0.88);
+  border-color: rgba(126, 198, 191, 0.56);
+  color: #1d6660;
+}
+.dark .pill-teal {
+  background-color: rgba(110, 203, 196, 0.12);
+  border-color: rgba(110, 203, 196, 0.34);
+  color: #9fe0da;
+}
+
+.pill-peach {
+  background-color: rgba(255, 241, 233, 0.88);
+  border-color: rgba(238, 164, 128, 0.58);
+  color: #97401a;
+}
+.dark .pill-peach {
+  background-color: rgba(255, 158, 125, 0.12);
+  border-color: rgba(255, 158, 125, 0.34);
+  color: #ffc1aa;
+}
+
+.pill-neutral {
+  background-color: rgba(245, 243, 240, 0.85);
+  border-color: rgba(34, 31, 29, 0.12);
+  color: #4d4742;
+}
+.dark .pill-neutral {
+  background-color: rgba(243, 239, 234, 0.06);
+  border-color: rgba(243, 239, 234, 0.14);
+  color: #d3cbc5;
+}
+
+/* Primary coral pill button */
+.btn-coral {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  background-color: var(--coral);
+  color: var(--coral-ink);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 160ms ease, transform 140ms ease, box-shadow 160ms ease;
+  box-shadow: 0 4px 14px rgba(255, 89, 36, 0.22);
+}
+
+.btn-coral:hover {
+  background-color: var(--coral-hover);
+  box-shadow: 0 6px 20px rgba(255, 89, 36, 0.28);
+}
+
+.btn-coral:active {
+  transform: scale(0.985);
+}
+
+/* Translucent glass / soft outline pill button */
+.btn-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  border: 1px solid var(--glass-border);
+  background-color: var(--glass-bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  backdrop-filter: blur(10px);
+  transition: background-color 160ms ease, border-color 160ms ease, transform 140ms ease;
+}
+
+.btn-glass:hover {
+  background-color: var(--card);
+  border-color: var(--hairline-strong);
+}
+
+.btn-glass:active {
+  transform: scale(0.985);
+}
+
+/* Rounded soft inputs & selects */
+.soft-input {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--hairline-strong);
+  background-color: var(--card);
+  padding: 0.6rem 0.95rem;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--ink);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.soft-input::placeholder {
+  color: var(--muted);
+}
+
+.soft-input:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(34, 31, 29, 0.08);
+}
+
+.dark .soft-input:focus {
+  box-shadow: 0 0 0 3px rgba(243, 239, 234, 0.12);
+}
+
+/* Pill filter track */
+.pill-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  border-radius: 9999px;
+  background-color: var(--track-bg);
+  border: 1px solid var(--hairline);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .no-scrollbar {

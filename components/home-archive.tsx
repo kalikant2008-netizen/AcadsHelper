@@ -1,43 +1,101 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
-import { ArrowRight, X } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowRight, BookOpen, Plus, X } from "lucide-react";
 import { GlobalSearchBar } from "@/components/global-search-bar";
 import { PinCourseButton } from "@/components/pin-course-button";
 import { usePinnedCourses } from "@/components/pinned-courses-provider";
+import { useSubmitModal } from "@/components/submit-modal-provider";
 import type { ArchiveSearchDataset } from "@/lib/search";
-import type { CourseWithCounts } from "@/types/archive";
+import type { CourseApproachGuide, CourseWithCounts } from "@/types/archive";
+
+const TARGET_BRANCHES = ["CSE", "ECE", "ME", "SM"] as const;
+
+const BRANCH_PILL_TONES = [
+  "pill-violet",
+  "pill-rose",
+  "pill-amber",
+  "pill-teal",
+] as const;
+
+const BRANCH_DESCRIPTIONS: Record<string, string> = {
+  CSE: "Core CS papers, playlists, and senior notes.",
+  ECE: "Circuits, signals, and ECE-specific end-sems.",
+  ME: "Mechanics, thermo, and shared first-year sets.",
+  SM: "Smart manufacturing and design-track papers.",
+};
 
 interface HomeArchiveProps {
   courses: CourseWithCounts[];
   branches: string[];
   semesters: number[];
   searchData?: ArchiveSearchDataset;
+  featuredGuide?: {
+    code: string;
+    title: string;
+    semester: number;
+    guide: CourseApproachGuide;
+  } | null;
 }
+
+const fadeUp = (delay: number) => ({
+  initial: { opacity: 0, y: 14 },
+  animate: { opacity: 1, y: 0 },
+  transition: {
+    duration: 0.48,
+    delay,
+    ease: [0.22, 1, 0.36, 1] as const,
+  },
+});
 
 export function HomeArchive({
   courses,
   branches,
   semesters,
   searchData,
+  featuredGuide,
 }: HomeArchiveProps) {
   const { pinnedCodes, hydrated, unpin } = usePinnedCourses();
-  const [selectedBranch, setSelectedBranch] = useState<string>("ALL");
-  const [selectedSemester, setSelectedSemester] = useState<number | "ALL">(
-    "ALL"
-  );
+  const { openSubmitModal } = useSubmitModal();
 
-  const defaultSem = semesters[0];
-  const defaultBranch = branches.includes("CSE") ? "CSE" : branches[0];
+  const defaultSem = semesters.includes(2) ? 2 : semesters[0];
+  const primaryBranch = branches.includes("CSE") ? "CSE" : branches[0];
   const browseHref =
-    defaultSem && defaultBranch
-      ? `/courses?sem=${defaultSem}&branch=${encodeURIComponent(defaultBranch)}`
+    defaultSem && primaryBranch
+      ? `/courses?sem=${defaultSem}&branch=${encodeURIComponent(primaryBranch)}`
       : "/courses";
-  const browseLabel =
-    defaultSem && defaultBranch
-      ? `Browse Sem ${defaultSem} ${defaultBranch}`
-      : "Browse courses";
+
+  const branchCards = useMemo(() => {
+    const ordered: string[] = [];
+    for (const code of TARGET_BRANCHES) {
+      if (branches.includes(code)) ordered.push(code);
+    }
+    for (const code of branches) {
+      if (!ordered.includes(code)) ordered.push(code);
+    }
+    return ordered.slice(0, 4).map((branch, idx) => {
+      const branchCourses = courses.filter((c) => c.branches.includes(branch));
+      const paperCount = branchCourses.reduce(
+        (sum, c) => sum + (c.pyqCountByBranch?.[branch] ?? 0),
+        0
+      );
+      const href = defaultSem
+        ? `/courses?sem=${defaultSem}&branch=${encodeURIComponent(branch)}`
+        : `/courses?branch=${encodeURIComponent(branch)}`;
+      return {
+        branch,
+        tone: BRANCH_PILL_TONES[idx % BRANCH_PILL_TONES.length],
+        courseCount: branchCourses.length,
+        paperCount,
+        description:
+          BRANCH_DESCRIPTIONS[branch] ??
+          "Course codes, professor-wise PYQs, and unit playlists.",
+        href,
+      };
+    });
+  }, [branches, courses, defaultSem]);
 
   const pinnedCourses = useMemo(() => {
     if (!hydrated) return [];
@@ -47,296 +105,325 @@ export function HomeArchive({
       .filter((course): course is CourseWithCounts => Boolean(course));
   }, [courses, pinnedCodes, hydrated]);
 
-  const filteredCourses = useMemo(() => {
-    return courses.filter((course) => {
-      if (
-        selectedBranch !== "ALL" &&
-        !course.branches.includes(selectedBranch)
-      ) {
-        return false;
-      }
-      if (selectedSemester !== "ALL" && course.semester !== selectedSemester) {
-        return false;
-      }
-      return true;
-    });
-  }, [courses, selectedBranch, selectedSemester]);
-
-  const sectionTitle = useMemo(() => {
-    if (selectedSemester !== "ALL" && selectedBranch !== "ALL") {
-      return `Sem ${selectedSemester} · ${selectedBranch}`;
-    }
-    if (selectedSemester !== "ALL") {
-      return `Semester ${selectedSemester}`;
-    }
-    if (selectedBranch !== "ALL") {
-      return `${selectedBranch} courses`;
-    }
-    return defaultSem && defaultBranch
-      ? `All courses (${defaultBranch} & more)`
-      : "All courses";
-  }, [selectedSemester, selectedBranch, defaultSem, defaultBranch]);
+  const previewCourses = useMemo(() => courses.slice(0, 6), [courses]);
 
   return (
-    <div className="bg-white dark:bg-[#0b0f17]">
-      {/* Soft blue atmospheric hero band (restrained navy wash in dark mode) */}
-      <section className="hero-wash">
-        <div className="mx-auto max-w-[1200px] px-4 pt-12 pb-12 sm:px-6 sm:pt-16 sm:pb-16 lg:px-8">
-          <div className="max-w-2xl space-y-5">
-            <h1 className="font-display text-[38px] leading-[1.1] font-bold tracking-[-0.025em] text-[#111827] sm:text-[48px] lg:text-[52px] dark:text-[#f3f4f6]">
-              Every past paper,
-              <br />
-              before{" "}
-              <span className="text-[#2563eb] dark:text-[#60a5fa]">
-                exam night.
-              </span>
-            </h1>
+    <div className="hero-mesh-halo">
+      {/* Soft luminous organic radial halo */}
+      <div aria-hidden="true" className="hero-mesh-orb" />
 
-            <p className="max-w-xl text-[17px] leading-[1.55] text-[#4b5563] dark:text-[#cbd5e1]">
-              Professor-wise PYQs, chapter playlists, and senior notes for our
-              campus — organized by course so you don&apos;t dig through Drive
-              folders at 1 AM.
-            </p>
+      {/* Centered Mymind-style editorial hero */}
+      <section className="relative z-10 mx-auto max-w-[920px] px-5 pt-[132px] pb-14 text-center sm:px-8 sm:pt-[164px] sm:pb-20">
+        <motion.div {...fadeUp(0)} className="space-y-6">
+          <h1 className="font-editorial text-[clamp(2.65rem,7.2vw,5.65rem)] leading-[1.06] tracking-[-0.025em] text-ink">
+            Everything you <em className="italic">need.</em>
+            <br />
+            Nothing <em className="italic">in the way.</em>
+          </h1>
 
-            <div className="pt-1">
-              <GlobalSearchBar searchData={searchData} />
-            </div>
+          <p className="mx-auto max-w-[56ch] text-[16px] leading-[1.9] text-body sm:text-[18px]">
+            A quiet place for{" "}
+            <Link
+              href="/pyqs"
+              className="pill-badge pill-amber align-middle transition-opacity hover:opacity-80"
+            >
+              pyqs
+            </Link>
+            ,{" "}
+            <Link
+              href="/courses"
+              className="pill-badge pill-teal align-middle transition-opacity hover:opacity-80"
+            >
+              playlists
+            </Link>
+            , and{" "}
+            <Link
+              href="/playbooks"
+              className="pill-badge pill-peach align-middle transition-opacity hover:opacity-80"
+            >
+              notes
+            </Link>{" "}
+            for{" "}
+            <span className="pill-badge pill-rose align-middle">
+              {defaultSem ? `sem ${defaultSem}` : "all sems"}
+            </span>{" "}
+            at{" "}
+            <span className="pill-badge pill-violet align-middle">
+              iiitdm jabalpur
+            </span>{" "}
+            — organized so you never dig through Drive folders before an exam.
+          </p>
+        </motion.div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+        <motion.div {...fadeUp(0.1)} className="mt-8">
+          <GlobalSearchBar searchData={searchData} />
+        </motion.div>
+
+        <motion.div
+          {...fadeUp(0.18)}
+          className="mt-7 flex flex-wrap items-center justify-center gap-3"
+        >
+          <Link
+            href={browseHref}
+            className="btn-glass h-11 px-6 text-[14.5px] shadow-[0_6px_22px_rgba(34,31,29,0.06)] dark:shadow-none"
+          >
+            <BookOpen className="h-4 w-4 text-muted" strokeWidth={1.75} />
+            <span>Browse Courses</span>
+          </Link>
+          <button
+            type="button"
+            onClick={openSubmitModal}
+            className="btn-coral h-11 px-6 text-[14.5px]"
+          >
+            <Plus className="h-4 w-4" strokeWidth={2} />
+            <span>Submit PYQ</span>
+          </button>
+        </motion.div>
+      </section>
+
+      {/* Floating rounded preview window showcasing existing archive links & courses */}
+      <motion.section
+        {...fadeUp(0.24)}
+        aria-label="Archive preview"
+        className="relative z-10 mx-auto max-w-[1120px] px-4 sm:px-6"
+      >
+        <div className="space-y-12 rounded-t-[32px] border border-b-0 border-hairline bg-surface/85 px-5 pt-8 pb-16 shadow-[var(--float-shadow)] backdrop-blur-sm sm:px-9 sm:pt-10 sm:pb-20">
+          {/* Gentle window header */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="pill-badge pill-neutral">Archive</span>
               <Link
-                href={browseHref}
-                className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#2563eb] px-4 text-[14px] font-medium text-white transition-colors hover:bg-[#1d4ed8]"
+                href="/courses"
+                className="pill-badge pill-teal transition-opacity hover:opacity-80"
               >
-                <span>{browseLabel}</span>
-                <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                Courses
               </Link>
               <Link
                 href="/pyqs"
-                className="inline-flex h-10 items-center rounded-lg border border-[#d1d5db] bg-white px-4 text-[14px] font-medium text-[#111827] transition-colors hover:bg-[#f8fafc] dark:border-[#334155] dark:bg-[#111827] dark:text-[#f3f4f6] dark:hover:bg-[#1f2937]"
+                className="pill-badge pill-violet transition-opacity hover:opacity-80"
               >
-                All PYQs
+                PYQs
+              </Link>
+              <Link
+                href="/playbooks"
+                className="pill-badge pill-peach transition-opacity hover:opacity-80"
+              >
+                Playbooks
               </Link>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Main directory */}
-      <div className="mx-auto max-w-[1200px] space-y-12 px-4 pt-4 pb-16 sm:px-6 lg:px-8">
-        {/* Pinned courses strip (shown when student has pinned courses) */}
-        {hydrated && pinnedCourses.length > 0 && (
-          <section className="space-y-3" aria-label="Your pinned courses">
-            <h2 className="font-display text-[15px] font-semibold text-[#111827] dark:text-[#f3f4f6]">
-              Your pinned courses
-            </h2>
-            <div className="no-scrollbar flex flex-nowrap gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-3">
-              {pinnedCourses.map((course) => (
-                <div
-                  key={course.id}
-                  className="flex min-w-[260px] shrink-0 items-center justify-between gap-3 rounded-xl border border-[#e5e7eb] bg-white px-4 py-3 transition-colors hover:border-[#d1d5db] hover:bg-[#f8fafc] sm:min-w-0 dark:border-[#1f2937] dark:bg-[#111827] dark:hover:border-[#334155] dark:hover:bg-[#161e2e]"
-                >
-                  <Link
-                    href={`/courses/${course.code}`}
-                    className="min-w-0 flex-1"
-                  >
-                    <p className="truncate text-[14px] font-semibold text-[#111827] dark:text-[#f3f4f6]">
-                      {course.title}
-                    </p>
-                    <p className="mt-0.5 text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
-                      {course.code} · Sem {course.semester} · {course.credits}{" "}
-                      credits
-                    </p>
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => unpin(course.code)}
-                    aria-label={`Unpin ${course.code}`}
-                    title={`Unpin ${course.code}`}
-                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#6b7280] transition-colors hover:bg-[#e5e7eb]/60 hover:text-[#111827] dark:text-[#9ca3af] dark:hover:bg-[#1f2937] dark:hover:text-[#f3f4f6]"
-                  >
-                    <X className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Courses section */}
-        <section className="space-y-6" aria-label="Course directory">
-          <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-            <h2 className="font-display text-[28px] leading-tight font-bold tracking-[-0.02em] text-[#111827] dark:text-[#f3f4f6]">
-              {sectionTitle}
-            </h2>
-            <p className="max-w-md text-[15px] text-[#4b5563] dark:text-[#9ca3af]">
-              Pick a subject for professor-wise papers, unit playlists, and
-              notes.
-            </p>
+            <span className="text-[13px] text-muted tabular-nums">
+              {courses.length} {courses.length === 1 ? "course" : "courses"}{" "}
+              ready to browse
+            </span>
           </div>
 
-          {/* Crisp rounded-lg filter buttons */}
-          <div className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-1">
-            <button
-              type="button"
-              onClick={() => setSelectedBranch("ALL")}
-              aria-pressed={selectedBranch === "ALL"}
-              className={`shrink-0 rounded-lg border px-3 py-1.5 text-[13px] transition-colors ${
-                selectedBranch === "ALL"
-                  ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8] dark:border-[#3b82f6] dark:bg-[#172554] dark:text-[#93c5fd]"
-                  : "border-[#e5e7eb] bg-white font-normal text-[#4b5563] hover:bg-[#f8fafc] hover:text-[#111827] dark:border-[#1f2937] dark:bg-[#111827] dark:text-[#cbd5e1] dark:hover:bg-[#1f2937] dark:hover:text-[#f3f4f6]"
-              }`}
-            >
-              All branches
-            </button>
-            {branches.map((branch) => {
-              const active = selectedBranch === branch;
-              return (
-                <button
-                  key={branch}
-                  type="button"
-                  onClick={() => setSelectedBranch(branch)}
-                  aria-pressed={active}
-                  className={`shrink-0 rounded-lg border px-3 py-1.5 text-[13px] transition-colors ${
-                    active
-                      ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8] dark:border-[#3b82f6] dark:bg-[#172554] dark:text-[#93c5fd]"
-                      : "border-[#e5e7eb] bg-white font-normal text-[#4b5563] hover:bg-[#f8fafc] hover:text-[#111827] dark:border-[#1f2937] dark:bg-[#111827] dark:text-[#cbd5e1] dark:hover:bg-[#1f2937] dark:hover:text-[#f3f4f6]"
-                  }`}
-                >
-                  {branch}
-                </button>
-              );
-            })}
-
-            <span
-              aria-hidden="true"
-              className="mx-1 h-4 w-px shrink-0 bg-[#e5e7eb] dark:bg-[#1f2937]"
-            />
-
-            <button
-              type="button"
-              onClick={() => setSelectedSemester("ALL")}
-              aria-pressed={selectedSemester === "ALL"}
-              className={`shrink-0 rounded-lg border px-3 py-1.5 text-[13px] transition-colors ${
-                selectedSemester === "ALL"
-                  ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8] dark:border-[#3b82f6] dark:bg-[#172554] dark:text-[#93c5fd]"
-                  : "border-[#e5e7eb] bg-white font-normal text-[#4b5563] hover:bg-[#f8fafc] hover:text-[#111827] dark:border-[#1f2937] dark:bg-[#111827] dark:text-[#cbd5e1] dark:hover:bg-[#1f2937] dark:hover:text-[#f3f4f6]"
-              }`}
-            >
-              All semesters
-            </button>
-            {semesters.map((sem) => {
-              const active = selectedSemester === sem;
-              return (
-                <button
-                  key={sem}
-                  type="button"
-                  onClick={() => setSelectedSemester(sem)}
-                  aria-pressed={active}
-                  className={`shrink-0 rounded-lg border px-3 py-1.5 text-[13px] transition-colors ${
-                    active
-                      ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8] dark:border-[#3b82f6] dark:bg-[#172554] dark:text-[#93c5fd]"
-                      : "border-[#e5e7eb] bg-white font-normal text-[#4b5563] hover:bg-[#f8fafc] hover:text-[#111827] dark:border-[#1f2937] dark:bg-[#111827] dark:text-[#cbd5e1] dark:hover:bg-[#1f2937] dark:hover:text-[#f3f4f6]"
-                  }`}
-                >
-                  Sem {sem}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Open hairline-separated course rows */}
-          {filteredCourses.length === 0 ? (
-            <div className="rounded-xl border border-[#e5e7eb] bg-[#f8fafc] px-6 py-10 text-center dark:border-[#1f2937] dark:bg-[#111827]">
-              <p className="text-[14px] text-[#4b5563] dark:text-[#cbd5e1]">
-                No courses match that branch and semester yet.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedBranch("ALL");
-                  setSelectedSemester("ALL");
-                }}
-                className="mt-3 rounded-lg border border-[#d1d5db] bg-white px-4 py-2 text-[13px] font-medium text-[#111827] transition-colors hover:bg-[#f8fafc] dark:border-[#334155] dark:bg-[#0b0f17] dark:text-[#f3f4f6] dark:hover:bg-[#1f2937]"
-              >
-                Clear filters
-              </button>
-            </div>
-          ) : (
-            <div className="divide-y divide-[#e5e7eb] border-y border-[#e5e7eb] dark:divide-[#1f2937] dark:border-[#1f2937]">
-              {filteredCourses.map((course) => {
-                const isBranchFiltered = selectedBranch !== "ALL";
-                const paperCount = isBranchFiltered
-                  ? (course.pyqCountByBranch?.[selectedBranch] ?? 0)
-                  : course.pyqCount;
-                const courseHref = isBranchFiltered
-                  ? `/courses/${course.code}?branch=${encodeURIComponent(selectedBranch)}`
-                  : `/courses/${course.code}`;
-
-                const counts = [
-                  `${paperCount} ${paperCount === 1 ? "paper" : "papers"}`,
-                  `${course.chapterCount} ${course.chapterCount === 1 ? "unit" : "units"}`,
-                ].join(" · ");
-
-                const meta = [
-                  course.code,
-                  `${course.credits} credits`,
-                  course.category,
-                  ...course.branches,
-                ].join(" · ");
-
-                return (
+          {/* Pinned courses strip (when saved in localStorage) */}
+          {hydrated && pinnedCourses.length > 0 && (
+            <div className="space-y-4" aria-label="Your pinned courses">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-editorial text-[26px] leading-tight text-ink">
+                  Pinned for this semester
+                </h2>
+                <span className="pill-badge pill-neutral">
+                  {pinnedCourses.length} saved
+                </span>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {pinnedCourses.map((course) => (
                   <div
                     key={course.id}
-                    className="group flex flex-col gap-3 px-2 py-5 transition-colors hover:bg-[#f8fafc] sm:flex-row sm:items-center sm:justify-between sm:px-3 dark:hover:bg-[#111827]"
+                    className="soft-card soft-card-hover flex items-center justify-between gap-3 p-4"
                   >
                     <Link
-                      href={courseHref}
-                      className="min-w-0 flex-1 space-y-1"
+                      href={`/courses/${course.code}`}
+                      className="min-w-0 flex-1"
                     >
-                      <h3 className="text-[16px] font-semibold text-[#111827] transition-colors group-hover:text-[#2563eb] dark:text-[#f3f4f6] dark:group-hover:text-[#60a5fa]">
+                      <p className="truncate font-editorial text-[19px] leading-snug text-ink">
                         {course.title}
-                      </h3>
-                      <p className="text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
-                        {meta}
+                      </p>
+                      <p className="mt-1 text-[12.5px] text-muted tabular-nums">
+                        {course.code} · Sem {course.semester} · {course.credits}{" "}
+                        credits
                       </p>
                     </Link>
-
-                    <div className="flex items-center justify-between gap-4 sm:justify-end">
-                      <span className="text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
-                        {counts}
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <PinCourseButton
-                          courseCode={course.code}
-                          courseTitle={course.title}
-                          variant="icon"
-                        />
-                        <Link
-                          href={courseHref}
-                          aria-label={`Open ${course.code} ${course.title}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#4b5563] transition-colors group-hover:text-[#2563eb] dark:text-[#9ca3af] dark:group-hover:text-[#60a5fa]"
-                        >
-                          <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
-                        </Link>
-                      </div>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => unpin(course.code)}
+                      aria-label={`Unpin ${course.code}`}
+                      title={`Unpin ${course.code}`}
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-hairline text-muted transition-colors hover:bg-surface hover:text-ink"
+                    >
+                      <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    </button>
                   </div>
-                );
-              })}
+                ))}
+              </div>
             </div>
           )}
 
-          <div className="flex justify-end">
-            <Link
-              href="/courses"
-              className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#2563eb] transition-colors hover:text-[#1d4ed8] dark:text-[#60a5fa] dark:hover:text-[#93c5fd]"
-            >
-              <span>View all courses</span>
-              <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
-            </Link>
+          {/* Branch shortcuts */}
+          {branchCards.length > 0 && (
+            <div className="space-y-5">
+              <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+                <h2 className="font-editorial text-[28px] leading-tight text-ink sm:text-[32px]">
+                  Browse by branch
+                </h2>
+                <p className="text-[14px] text-muted">
+                  Papers stay filtered to your branch on shared courses.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {branchCards.map((card) => (
+                  <Link
+                    key={card.branch}
+                    href={card.href}
+                    className="soft-card soft-card-hover group flex flex-col justify-between gap-6 p-5"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={`pill-badge ${card.tone}`}>
+                          {card.branch}
+                        </span>
+                        <span className="text-[12.5px] text-muted tabular-nums">
+                          {card.courseCount}{" "}
+                          {card.courseCount === 1 ? "course" : "courses"}
+                        </span>
+                      </div>
+                      <p className="text-[14px] leading-relaxed text-body">
+                        {card.description}
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-between text-[13px] font-medium text-ink">
+                      <span className="text-muted tabular-nums">
+                        {card.paperCount}{" "}
+                        {card.paperCount === 1 ? "paper" : "papers"}
+                      </span>
+                      <ArrowRight
+                        className="h-4 w-4 text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-ink"
+                        strokeWidth={1.75}
+                      />
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Soft elevated course cards preview */}
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h2 className="font-editorial text-[28px] leading-tight text-ink sm:text-[32px]">
+                Active courses
+              </h2>
+              <Link
+                href="/courses"
+                className="btn-glass h-9 px-4 text-[13.5px]"
+              >
+                <span>View all courses</span>
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {previewCourses.map((course) => (
+                <article
+                  key={course.id}
+                  className="soft-card soft-card-hover group flex flex-col justify-between p-5"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <Link
+                      href={`/courses/${course.code}`}
+                      className="min-w-0 flex-1 space-y-2"
+                    >
+                      <span className="pill-badge pill-neutral">
+                        {course.code}
+                      </span>
+                      <h3 className="font-editorial text-[22px] leading-snug text-ink">
+                        {course.title}
+                      </h3>
+                      <p className="text-[13px] text-muted tabular-nums">
+                        {course.credits} credits · Sem {course.semester} ·{" "}
+                        {course.branches.join(", ")}
+                      </p>
+                    </Link>
+
+                    <PinCourseButton
+                      courseCode={course.code}
+                      courseTitle={course.title}
+                      variant="icon"
+                    />
+                  </div>
+
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-hairline">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="pill-badge pill-amber">
+                        {course.pyqCount}{" "}
+                        {course.pyqCount === 1 ? "paper" : "papers"}
+                      </span>
+                      <span className="pill-badge pill-teal">
+                        {course.chapterCount}{" "}
+                        {course.chapterCount === 1 ? "unit" : "units"}
+                      </span>
+                    </div>
+                    <Link
+                      href={`/courses/${course.code}`}
+                      aria-label={`Open ${course.code} ${course.title}`}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-ink"
+                    >
+                      <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
-        </section>
-      </div>
+
+          {/* Real senior approach note preview (if present in Supabase) */}
+          {featuredGuide && (
+            <div className="soft-card p-6 sm:p-8">
+              <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
+                <div className="max-w-[62ch] space-y-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="pill-badge pill-peach">Senior note</span>
+                    <span className="pill-badge pill-neutral">
+                      {featuredGuide.code}
+                    </span>
+                    <span className="pill-badge pill-violet">
+                      {featuredGuide.guide.difficulty}
+                    </span>
+                  </div>
+
+                  <h2 className="font-editorial text-[30px] leading-[1.14] tracking-[-0.02em] text-ink sm:text-[34px]">
+                    How seniors approach{" "}
+                    <em className="italic">{featuredGuide.title}</em>
+                  </h2>
+
+                  <p className="text-[15px] leading-[1.65] text-body">
+                    {featuredGuide.guide.overview}
+                  </p>
+
+                  {featuredGuide.guide.updatedBy && (
+                    <p className="text-[13px] text-muted">
+                      Written by {featuredGuide.guide.updatedBy}
+                    </p>
+                  )}
+                </div>
+
+                <div className="shrink-0 lg:self-center">
+                  <Link
+                    href={`/courses/${featuredGuide.code}?tab=playbooks`}
+                    className="btn-glass h-10 px-5 text-[14px]"
+                  >
+                    <span>Read full guide</span>
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </motion.section>
     </div>
   );
 }

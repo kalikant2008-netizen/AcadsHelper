@@ -1,31 +1,21 @@
-import { formatExamTypeLabel } from "@/data/mock-archive";
 import type { ExamType } from "@/types/archive";
 
-const DOT_COLOR_MAP: Record<ExamType, string> = {
-  END_SEM: "bg-[#dc2626] dark:bg-[#f87171]",
-  MID_SEM: "bg-[#2563eb] dark:bg-[#60a5fa]",
-  QUIZ: "bg-[#6b7280] dark:bg-[#9ca3af]",
+const EXAM_STYLE_MAP: Record<ExamType, { label: string; tone: string }> = {
+  END_SEM: { label: "End-Sem", tone: "pill-violet" },
+  MID_SEM: { label: "Mid-Sem", tone: "pill-rose" },
+  QUIZ: { label: "Quiz / Lab", tone: "pill-teal" },
 };
 
 interface ExamTypePillProps {
   examType: ExamType;
-  active?: boolean;
+  year?: number;
 }
 
-export function ExamTypePill({ examType, active = false }: ExamTypePillProps) {
+export function ExamTypePill({ examType, year }: ExamTypePillProps) {
+  const { label, tone } = EXAM_STYLE_MAP[examType];
   return (
-    <span
-      className={`inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium ${
-        active
-          ? "text-[#1d4ed8] dark:text-[#93c5fd]"
-          : "text-[#4b5563] dark:text-[#cbd5e1]"
-      }`}
-    >
-      <span
-        aria-hidden="true"
-        className={`h-1.5 w-1.5 rounded-full ${DOT_COLOR_MAP[examType]}`}
-      />
-      <span>{formatExamTypeLabel(examType)}</span>
+    <span className={`pill-badge ${tone}`}>
+      {year ? `${label} · ${year}` : label}
     </span>
   );
 }

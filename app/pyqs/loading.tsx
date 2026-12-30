@@ -1,34 +1,28 @@
 export default function PyqsLoading() {
   return (
-    <div className="mx-auto max-w-[1200px] animate-pulse space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="space-y-3 border-b border-[#e5e7eb] pb-6 dark:border-[#1f2937]">
-        <div className="h-8 w-44 rounded-lg bg-[#e5e7eb]/70 dark:bg-[#1f2937]" />
-        <div className="h-4 w-72 max-w-full rounded-lg bg-[#e5e7eb]/50 dark:bg-[#1f2937]/70" />
+    <div className="bg-canvas pb-20">
+      <div className="page-soft-header pt-[108px] pb-8 sm:pt-[124px] sm:pb-10">
+        <div className="mx-auto max-w-[1120px] animate-pulse space-y-4 px-5 sm:px-8">
+          <div className="h-7 w-28 rounded-full bg-surface" />
+          <div className="h-12 w-52 rounded-2xl bg-surface" />
+        </div>
       </div>
-
-      <div className="flex flex-wrap gap-2">
-        <div className="h-9 w-24 rounded-lg border border-[#e5e7eb] bg-[#f8fafc] dark:border-[#1f2937] dark:bg-[#111827]" />
-        <div className="h-9 w-24 rounded-lg border border-[#e5e7eb] bg-[#f8fafc] dark:border-[#1f2937] dark:bg-[#111827]" />
-        <div className="h-9 w-24 rounded-lg border border-[#e5e7eb] bg-[#f8fafc] dark:border-[#1f2937] dark:bg-[#111827]" />
-        <div className="h-9 w-28 rounded-lg border border-[#e5e7eb] bg-[#f8fafc] dark:border-[#1f2937] dark:bg-[#111827]" />
-      </div>
-
-      <div className="divide-y divide-[#e5e7eb] border-y border-[#e5e7eb] dark:divide-[#1f2937] dark:border-[#1f2937]">
-        {Array.from({ length: 6 }).map((_, index) => (
-          <div
-            key={index}
-            className="flex flex-col gap-3 px-2 py-4 sm:flex-row sm:items-center sm:justify-between"
-          >
-            <div className="space-y-2">
-              <div className="h-5 w-56 rounded-lg bg-[#e5e7eb]/70 dark:bg-[#1f2937]" />
-              <div className="h-4 w-40 rounded-lg bg-[#e5e7eb]/50 dark:bg-[#1f2937]/70" />
+      <div className="mx-auto max-w-[1120px] animate-pulse space-y-5 px-5 pt-4 sm:px-8">
+        <div className="flex flex-wrap gap-2">
+          <div className="h-10 w-72 max-w-full rounded-full bg-surface" />
+          <div className="h-10 w-36 rounded-full bg-surface" />
+        </div>
+        <div className="space-y-3">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div key={index} className="soft-card flex justify-between p-5">
+              <div className="space-y-2">
+                <div className="h-5 w-48 rounded-full bg-surface" />
+                <div className="h-6 w-32 rounded-full bg-surface" />
+              </div>
+              <div className="h-9 w-28 rounded-full bg-surface" />
             </div>
-            <div className="flex gap-2">
-              <div className="h-9 w-28 rounded-lg bg-[#e5e7eb]/70 dark:bg-[#1f2937]" />
-              <div className="h-9 w-24 rounded-lg border border-[#e5e7eb] bg-white dark:border-[#1f2937] dark:bg-[#111827]" />
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );

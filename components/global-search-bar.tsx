@@ -41,12 +41,9 @@ export function GlobalSearchBar({
     results.courses.length + results.professors.length + results.pyqs.length;
 
   return (
-    <div ref={containerRef} className="relative w-full max-w-xl">
-      <div className="flex h-12 items-center gap-3 rounded-lg border border-[#d1d5db] bg-white px-3.5 transition-colors focus-within:border-[#2563eb] focus-within:ring-2 focus-within:ring-[#2563eb]/20 dark:border-[#334155] dark:bg-[#111827] dark:focus-within:border-[#60a5fa]">
-        <Search
-          className="h-4 w-4 shrink-0 text-[#6b7280] dark:text-[#9ca3af]"
-          strokeWidth={1.75}
-        />
+    <div ref={containerRef} className="relative mx-auto w-full max-w-lg">
+      <div className="flex h-12 items-center gap-3 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg)] px-4 shadow-[0_6px_26px_rgba(34,31,29,0.06)] backdrop-blur-md transition-all focus-within:border-[var(--hairline-strong)] focus-within:bg-card dark:shadow-[0_8px_28px_rgba(0,0,0,0.32)]">
+        <Search className="h-4 w-4 shrink-0 text-muted" strokeWidth={1.75} />
         <input
           type="text"
           value={query}
@@ -62,33 +59,29 @@ export function GlobalSearchBar({
               (event.target as HTMLInputElement).blur();
             }
           }}
-          placeholder="Search courses, professors, or past papers..."
+          placeholder="Search courses, professors, or years..."
           aria-label="Search archive"
-          className="w-full bg-transparent text-[15px] text-[#111827] placeholder:text-[#6b7280] focus:outline-none dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af]"
+          className="w-full bg-transparent text-[14.5px] text-ink placeholder:text-muted focus:outline-none"
         />
-        {query ? (
+        {query && (
           <div className="flex shrink-0 items-center gap-2">
-            <span className="hidden text-[12px] text-[#6b7280] sm:inline dark:text-[#9ca3af]">
-              {totalMatches} {totalMatches === 1 ? "result" : "results"}
+            <span className="hidden text-[12.5px] text-muted tabular-nums sm:inline">
+              {totalMatches}
             </span>
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label="Clear search"
-              className="rounded-md p-1 text-[#6b7280] transition-colors hover:bg-[#f8fafc] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:bg-[#1f2937] dark:hover:text-[#f3f4f6]"
+              className="rounded-full p-1 text-muted transition-colors hover:bg-surface hover:text-ink"
             >
-              <X className="h-4 w-4" strokeWidth={1.75} />
+              <X className="h-3.5 w-3.5" strokeWidth={1.75} />
             </button>
           </div>
-        ) : (
-          <kbd className="hidden shrink-0 rounded border border-[#e5e7eb] bg-[#f8fafc] px-1.5 py-0.5 text-[11px] font-medium text-[#6b7280] sm:inline-block dark:border-[#1f2937] dark:bg-[#0b0f17] dark:text-[#9ca3af]">
-            ⌘K
-          </kbd>
         )}
       </div>
 
       {showPanel && (
-        <div className="absolute right-0 left-0 z-30 mt-2 max-h-[60vh] overflow-y-auto rounded-xl border border-[#e5e7eb] bg-white shadow-[var(--shadow-popover)] dark:border-[#1f2937] dark:bg-[#111827]">
+        <div className="absolute right-0 left-0 z-30 mt-2.5 max-h-[60vh] overflow-y-auto rounded-3xl border border-hairline bg-card text-left shadow-[var(--float-shadow)]">
           <SearchResultsList
             query={query}
             results={results}

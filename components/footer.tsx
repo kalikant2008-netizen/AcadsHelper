@@ -13,42 +13,49 @@ export function Footer() {
   const { openSubmitModal } = useSubmitModal();
 
   return (
-    <footer className="border-t border-[#e5e7eb] bg-white dark:border-[#1f2937] dark:bg-[#0b0f17]">
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
-        <div className="space-y-1">
-          <Link
-            href="/"
-            className="inline-block font-display text-[17px] font-bold tracking-[-0.02em]"
+    <footer className="bg-surface/85 border-t border-hairline">
+      <div className="mx-auto max-w-[1120px] px-5 py-12 sm:px-8 sm:py-14">
+        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+          <div className="max-w-md space-y-2.5">
+            <Link
+              href="/"
+              className="inline-block font-serif text-[26px] leading-tight font-normal tracking-[-0.02em] text-ink"
+            >
+              AcadsHelper
+            </Link>
+            <p className="text-[14px] leading-relaxed text-muted">
+              A calm, student-run archive of past papers, chapter playlists, and
+              senior notes for IIITDM Jabalpur.
+            </p>
+          </div>
+
+          <nav
+            aria-label="Footer navigation"
+            className="flex flex-wrap items-center gap-2"
           >
-            <span className="text-[#2563eb] dark:text-[#60a5fa]">Acads</span>
-            <span className="text-[#ea580c] dark:text-[#fb923c]">Helper</span>
-          </Link>
-          <p className="text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
-            Past papers, chapter playlists, and senior notes for our campus.
-          </p>
+            {FOOTER_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="btn-glass h-9 px-4 text-[13.5px]"
+              >
+                {link.label}
+              </Link>
+            ))}
+            <button
+              type="button"
+              onClick={openSubmitModal}
+              className="btn-coral h-9 px-4 text-[13.5px]"
+            >
+              Submit PYQ
+            </button>
+          </nav>
         </div>
 
-        <nav
-          aria-label="Footer navigation"
-          className="flex flex-wrap items-center gap-x-6 gap-y-2"
-        >
-          {FOOTER_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="text-[13px] font-medium text-[#4b5563] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
-            >
-              {link.label}
-            </Link>
-          ))}
-          <button
-            type="button"
-            onClick={openSubmitModal}
-            className="text-[13px] font-medium text-[#2563eb] transition-colors hover:text-[#1d4ed8] dark:text-[#60a5fa] dark:hover:text-[#93c5fd]"
-          >
-            Submit PYQ
-          </button>
-        </nav>
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-6 text-[13px] text-muted">
+          <span>Zero login · Shared freely across campus</span>
+          <span>IIITDM Jabalpur</span>
+        </div>
       </div>
     </footer>
   );

@@ -17,17 +17,31 @@ export default async function PlaybooksPage() {
   ]);
 
   return (
-    <div className="mx-auto max-w-[1200px] space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-      <section className="space-y-2 border-b border-[#e5e7eb] pb-6 dark:border-[#1f2937]">
-        <h1 className="font-display text-[32px] leading-tight font-bold tracking-[-0.02em] text-[#111827] dark:text-[#f3f4f6]">
-          Playbooks &amp; Notes
-        </h1>
-        <p className="text-[15px] text-[#4b5563] dark:text-[#cbd5e1]">
-          Study tips and revision PDFs shared by seniors who took these courses.
-        </p>
+    <div className="bg-canvas pb-20">
+      <section className="page-soft-header pt-[108px] pb-8 sm:pt-[124px] sm:pb-10">
+        <div className="mx-auto max-w-[1120px] space-y-4 px-5 sm:px-8">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="pill-badge pill-peach">Senior notes</span>
+            <span className="pill-badge pill-neutral">
+              {playbooks.length}{" "}
+              {playbooks.length === 1 ? "entry" : "entries"} indexed
+            </span>
+          </div>
+          <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+            <h1 className="font-editorial text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.08] tracking-[-0.025em] text-ink">
+              Playbooks &amp; Notes
+            </h1>
+            <p className="max-w-[48ch] text-[15px] leading-[1.6] text-body">
+              Handouts, revision PDFs, and professor-specific exam notes shared
+              by seniors.
+            </p>
+          </div>
+        </div>
       </section>
 
-      <PlaybooksExplorer playbooks={playbooks} courses={courses} />
+      <div className="mx-auto max-w-[1120px] px-5 pt-4 sm:px-8">
+        <PlaybooksExplorer playbooks={playbooks} courses={courses} />
+      </div>
     </div>
   );
 }

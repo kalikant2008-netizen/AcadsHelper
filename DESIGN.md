@@ -1,51 +1,26 @@
 # AcadsHelper — Design System (DESIGN.md)
 
-> Crisp, natural, high-trust academic archive inspired by ExamGOAL and clean editorial typography. Pure white paper, near-black ink, hairline gray borders, confident `Plus Jakarta Sans` headings, and restrained royal blue + warm orange accents.
+> Soft, calm, Mymind-inspired editorial archive with luminous organic mesh halo hero, variable optical serif (`Newsreader`) headlines, warm `Plus Jakarta Sans` UI copy, pastel outlined pill badges, and elevated rounded cards — full light mode and calm midnight reading room dark mode.
 
-## 1. Visual Direction & Theme
-- **Mode:** Light mode only (pure white `#ffffff` canvas with sparse `#f8fafc` secondary surfaces).
-- **Aesthetic:** Utility-first academic archive — calm, direct, legible, zero AI-template ornament.
-- **Rules:**
-  - NO `Geist Mono` or `font-mono` anywhere in UI chrome.
-  - NO `uppercase tracking-wider` micro-labels for tabs, headers, course codes, or metadata.
-  - NO thin (`300`) headings — display headings use `Plus Jakarta Sans` weights `500`, `600`, or `700`.
-  - NO beige/taupe paper backgrounds (`#f5f3f1`, `#fdfcfc`).
-  - NO `rounded-full` pill buttons, nav links, or filter chips (only tiny `6px` status dots are circular).
-  - NO KPI dashboard cards or stat box grids.
+## 1. Typography (`next/font/google`)
+- **Headings, hero, course titles:** `Newsreader` (`--font-serif`, variable weight, normal + italic, `axes: ["opsz"]`). Always weight `400` for display headlines (`clamp(...)`, tracking `-0.025em`, airy line-height `1.06`–`1.12`).
+- **Body, UI, buttons, nav, inputs, metadata:** `Plus Jakarta Sans` (`--font-sans`, weights `400`/`500`/`600`, body line-height `1.6`, `tabular-nums` for codes/years/counts).
+- **Smooth rendering:** `antialiased`, `-moz-osx-font-smoothing: grayscale`, `text-rendering: optimizeLegibility`, `font-optical-sizing: auto`.
 
 ## 2. Color Tokens
+- **Light Mode:**
+  - Canvas `#FCFBFA`, subtle surface `#F5F3F0`, elevated card `#FFFFFF`
+  - Ink `#221F1D`, muted `#6B6560`, hairline `rgba(34, 31, 29, 0.08)`
+  - Single primary CTA coral `#FF5924` (white label)
+  - Hero mesh halo: apricot `#FFC48A`, peach `#FF9E7D`, blush pink `#F7B2D9`, lavender `#C9B8FF` around `#FCFBFA` core
+- **Dark Mode:**
+  - Canvas `#111014`, subtle surface `#18161C`, elevated card `#1E1C24`
+  - Ink `#F3EFEA`, muted `#A19A96`, hairline `rgba(243, 239, 234, 0.09)`
+  - Single primary CTA softened coral `#FF6E40` (`#111014` ink, 6.82:1 contrast)
+  - Hero mesh halo: muted translucent peach/rose/plum glows into `#111014`
 
-| Role | Hex | Usage |
-| :--- | :--- | :--- |
-| Canvas | `#ffffff` | Page background, cards, top nav, modals |
-| Surface | `#f8fafc` | Row hover states, PDF metadata sidebar, subtle callouts |
-| Hero Wash | `linear-gradient(180deg, #eff6ff 0%, #f8fbff 220px, #ffffff 420px)` | Home hero band ONLY |
-| Border | `#e5e7eb` | Hairline dividers, card borders, nav bottom border |
-| Border Strong | `#d1d5db` | Form inputs, secondary outline buttons |
-| Primary Text | `#111827` | Headings, active nav links, primary row titles |
-| Body Text | `#4b5563` | Subtitles, descriptions, nav links |
-| Muted Text | `#6b7280` | Course codes, credits, counts, timestamps |
-| Brand Primary | `#2563eb` | Primary CTAs, active tabs, focus rings, Mid-Sem dot, "Acads" wordmark |
-| Brand Hover | `#1d4ed8` | Primary button hover, active filter text |
-| Brand Soft | `#eff6ff` | Active filter button fill, subtle highlight |
-| Wordmark Warm | `#ea580c` | ONLY the "Helper" half of the `AcadsHelper` wordmark |
-| Success | `#16a34a` | Verified playbook dot, submission confirmation |
-| Warning | `#d97706` | Pending review status dot |
-| Danger | `#dc2626` | End-Sem subtle dot, form validation errors |
-
-## 3. Typography (`next/font/google`)
-1. **Headings:** `Plus Jakarta Sans` (`--font-display`) — weights `500`, `600`, `700`.
-2. **Body & UI:** `Inter` (`--font-sans`) — weights `400`, `500`, `600`.
-
-## 4. Shapes & Elevation
-- Buttons, inputs, selects, filter buttons: `rounded-lg` (`8px`).
-- Cards, PDF preview frame, metadata sidebar, modals: `rounded-xl` (`12px`) with `1px solid #e5e7eb`.
-- Flat by default; subtle popover shadow only on floating search dropdown and modals.
-- Tiny `6px` circular status dots only (`rounded-full`).
-
-## 5. Core Components
-- **Top Nav (`h-16`):** Pure white sticky bar, `Acads` (`#2563eb`) + `Helper` (`#ea580c`) bold wordmark, plain text links (`Courses`, `PYQs`, `Playbooks`) with subtle bottom indicator on active link, compact `rounded-lg` search trigger (`⌘K`), solid `#2563eb` `Submit PYQ` button (`rounded-lg`).
-- **Home Hero:** Soft blue atmospheric wash, bold `Plus Jakarta Sans` headline (`Every past paper, before exam night.`), concise human subtitle, clean inline search bar, `Browse Sem X CSE →` solid blue button + `All PYQs` outlined button.
-- **Lists & Tables:** Open hairline-separated rows (`border-b border-[#e5e7eb]`, `hover:bg-[#f8fafc]`) for courses, PYQ papers, and chapter playlists.
-- **Playbooks:** Clean white `rounded-xl` cards (`border border-[#e5e7eb]`) with verified `#16a34a` dot, optional professor name, concise bulleted tips, and royal-blue `Open Notes PDF` button.
-- **PDF Viewer (`/pyqs/[id]`):** Left `1px solid #e5e7eb` PDF frame + right `#f8fafc` metadata sidebar with royal-blue `Download PDF` button, related papers, and subtle report action.
+## 3. Shapes & Badges
+- **Buttons, filters, tabs, search bars, badges:** `rounded-full`.
+- **Cards, modals, floating sheets:** `rounded-2xl` (`16px`–`20px`) to `rounded-3xl` (`24px`) with diffuse elevation shadow.
+- **Inputs & selects:** `rounded-xl` (`12px`).
+- **Pastel outlined pill badges:** soft amber (`PYQs`), dusty rose (`Mid-Sem`), soft violet (`End-Sem`), sky/teal (`Playlists` / `Quiz`), warm peach (`Notes` / `Verified`), neutral warm gray (`Course code`). Zero circular status dots or pulsing live dots.

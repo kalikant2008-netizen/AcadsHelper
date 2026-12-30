@@ -47,36 +47,38 @@ export default async function CourseHubPage({ params }: CourseHubPageProps) {
     hub;
 
   return (
-    <div className="mx-auto max-w-[1200px] space-y-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-      <div>
-        <Link
-          href="/courses"
-          className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#4b5563] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
-        >
-          <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
-          <span>Courses</span>
-        </Link>
-      </div>
+    <div className="page-soft-header min-h-[70vh] pt-[104px] pb-20 sm:pt-[118px]">
+      <div className="mx-auto max-w-[1120px] space-y-6 px-5 sm:px-8">
+        <div>
+          <Link
+            href="/courses"
+            className="btn-glass h-9 px-4 text-[13.5px]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <span>Courses</span>
+          </Link>
+        </div>
 
-      <Suspense
-        fallback={
-          <div className="rounded-xl border border-[#e5e7eb] bg-[#f8fafc] p-6 text-[14px] text-[#6b7280] dark:border-[#1f2937] dark:bg-[#111827] dark:text-[#9ca3af]">
-            Loading resources...
-          </div>
-        }
-      >
-        <CourseHubTabs
-          course={course}
-          courseCode={course.code}
-          courseTitle={course.title}
-          papers={pyqs}
-          professors={professors}
-          years={years}
-          unitGroups={unitGroups}
-          playbooks={playbooks}
-          totalVideos={videos.length}
-        />
-      </Suspense>
+        <Suspense
+          fallback={
+            <div className="soft-card p-6 text-[14px] text-muted">
+              Loading resources...
+            </div>
+          }
+        >
+          <CourseHubTabs
+            course={course}
+            courseCode={course.code}
+            courseTitle={course.title}
+            papers={pyqs}
+            professors={professors}
+            years={years}
+            unitGroups={unitGroups}
+            playbooks={playbooks}
+            totalVideos={videos.length}
+          />
+        </Suspense>
+      </div>
     </div>
   );
 }

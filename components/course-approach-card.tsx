@@ -15,43 +15,38 @@ export function CourseApproachCard({ guide }: CourseApproachCardProps) {
   return (
     <article
       aria-label="How to approach this course"
-      className="overflow-hidden rounded-xl border border-[#e5e7eb] bg-white dark:border-[#1f2937] dark:bg-[#111827]"
+      className="soft-card overflow-hidden rounded-3xl p-6 sm:p-8"
     >
       {/* Header */}
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#e5e7eb] px-6 py-4 dark:border-[#1f2937]">
-        <h2 className="font-display text-[17px] font-semibold text-[#111827] dark:text-[#f3f4f6]">
-          How to approach this course
-        </h2>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-2">
+          <span className="pill-badge pill-peach">Senior approach</span>
+          <h2 className="font-editorial text-[28px] leading-[1.15] tracking-[-0.02em] text-ink sm:text-[32px]">
+            How to approach this course
+          </h2>
+        </div>
         {guide.updatedBy && (
-          <span className="text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
-            Updated by {guide.updatedBy}
-          </span>
+          <span className="pill-badge pill-neutral">{guide.updatedBy}</span>
         )}
       </div>
 
-      {/* 3-column Reality Check strip */}
-      <div className="grid grid-cols-1 divide-y divide-[#e5e7eb] border-b border-[#e5e7eb] bg-[#f8fafc] sm:grid-cols-3 sm:divide-x sm:divide-y-0 dark:divide-[#1f2937] dark:border-[#1f2937] dark:bg-[#0b0f17]/60">
-        <div className="px-6 py-3.5">
-          <p className="text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
-            Difficulty
-          </p>
-          <p className="mt-0.5 text-[14px] font-medium text-[#111827] dark:text-[#f3f4f6]">
+      {/* 3-column calm summary strip */}
+      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="rounded-2xl bg-surface/80 p-4">
+          <p className="text-[12.5px] text-muted">Difficulty</p>
+          <p className="mt-1 text-[14.5px] font-medium text-ink">
             {guide.difficulty}
           </p>
         </div>
-        <div className="px-6 py-3.5">
-          <p className="text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
-            Scoring
-          </p>
-          <p className="mt-0.5 text-[14px] font-medium text-[#111827] dark:text-[#f3f4f6]">
+        <div className="rounded-2xl bg-surface/80 p-4">
+          <p className="text-[12.5px] text-muted">Scoring</p>
+          <p className="mt-1 text-[14.5px] font-medium text-ink">
             {guide.scoring}
           </p>
         </div>
-        <div className="px-6 py-3.5">
-          <p className="text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
-            Primary source
-          </p>
-          <p className="mt-0.5 text-[14px] font-medium text-[#111827] dark:text-[#f3f4f6]">
+        <div className="rounded-2xl bg-surface/80 p-4">
+          <p className="text-[12.5px] text-muted">Primary source</p>
+          <p className="mt-1 text-[14.5px] font-medium text-ink">
             {guide.primarySource}
           </p>
         </div>
@@ -59,26 +54,26 @@ export function CourseApproachCard({ guide }: CourseApproachCardProps) {
 
       {/* Overview */}
       {guide.overview && (
-        <div className="px-6 py-5">
-          <p className="text-[14px] leading-relaxed text-[#4b5563] dark:text-[#cbd5e1]">
-            {guide.overview}
-          </p>
-        </div>
+        <p className="mt-6 max-w-[62ch] text-[15.5px] leading-[1.68] text-body">
+          {guide.overview}
+        </p>
       )}
 
       {/* Professor & exam tendencies */}
       {hasTendencies && (
-        <div className="space-y-3 border-t border-[#e5e7eb] px-6 py-5 dark:border-[#1f2937]">
-          <h3 className="text-[14px] font-semibold text-[#111827] dark:text-[#f3f4f6]">
+        <div className="mt-7 space-y-3 border-t border-hairline pt-6">
+          <h3 className="font-editorial text-[21px] text-ink">
             Professor &amp; exam tendencies
           </h3>
-          <ul className="space-y-2 text-[14px] leading-relaxed text-[#4b5563] dark:text-[#cbd5e1]">
-            {guide.professorTendencies.map((item) => (
-              <li key={item} className="flex items-start gap-2.5">
+          <ul className="max-w-[62ch] space-y-2.5 text-[14.5px] leading-[1.6] text-body">
+            {guide.professorTendencies.map((item, idx) => (
+              <li key={`${idx}-${item}`} className="flex items-start gap-3">
                 <span
                   aria-hidden="true"
-                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#6b7280] dark:bg-[#9ca3af]"
-                />
+                  className="mt-0.5 text-[13px] font-medium text-muted tabular-nums"
+                >
+                  {idx + 1}.
+                </span>
                 <span>{item}</span>
               </li>
             ))}
@@ -88,19 +83,24 @@ export function CourseApproachCard({ guide }: CourseApproachCardProps) {
 
       {/* 2-column path comparison */}
       {(hasSafePath || hasTopperPath) && (
-        <div className="grid grid-cols-1 divide-y divide-[#e5e7eb] border-t border-[#e5e7eb] md:grid-cols-2 md:divide-x md:divide-y-0 dark:divide-[#1f2937] dark:border-[#1f2937]">
+        <div className="mt-7 grid grid-cols-1 gap-4 border-t border-hairline pt-6 md:grid-cols-2">
           {hasSafePath && (
-            <div className="space-y-3 px-6 py-5">
-              <h3 className="text-[14px] font-semibold text-[#111827] dark:text-[#f3f4f6]">
-                Score 8+ (Essentials)
-              </h3>
-              <ul className="space-y-2 text-[14px] leading-relaxed text-[#4b5563] dark:text-[#cbd5e1]">
-                {guide.safePath.map((item) => (
-                  <li key={item} className="flex items-start gap-2.5">
+            <div className="space-y-3 rounded-2xl bg-surface/70 p-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="pill-badge pill-amber">Score 8+</span>
+                <h3 className="font-editorial text-[20px] text-ink">
+                  Essentials
+                </h3>
+              </div>
+              <ul className="max-w-[58ch] space-y-2 text-[14.5px] leading-[1.6] text-body">
+                {guide.safePath.map((item, idx) => (
+                  <li key={`${idx}-${item}`} className="flex items-start gap-2.5">
                     <span
                       aria-hidden="true"
-                      className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563eb] dark:bg-[#60a5fa]"
-                    />
+                      className="mt-0.5 text-[13px] text-muted tabular-nums"
+                    >
+                      –
+                    </span>
                     <span>{item}</span>
                   </li>
                 ))}
@@ -109,17 +109,22 @@ export function CourseApproachCard({ guide }: CourseApproachCardProps) {
           )}
 
           {hasTopperPath && (
-            <div className="space-y-3 px-6 py-5">
-              <h3 className="text-[14px] font-semibold text-[#111827] dark:text-[#f3f4f6]">
-                Score 9+ (Topper Edge)
-              </h3>
-              <ul className="space-y-2 text-[14px] leading-relaxed text-[#4b5563] dark:text-[#cbd5e1]">
-                {guide.topperPath.map((item) => (
-                  <li key={item} className="flex items-start gap-2.5">
+            <div className="space-y-3 rounded-2xl bg-surface/70 p-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="pill-badge pill-violet">Score 9+</span>
+                <h3 className="font-editorial text-[20px] text-ink">
+                  Topper edge
+                </h3>
+              </div>
+              <ul className="max-w-[58ch] space-y-2 text-[14.5px] leading-[1.6] text-body">
+                {guide.topperPath.map((item, idx) => (
+                  <li key={`${idx}-${item}`} className="flex items-start gap-2.5">
                     <span
                       aria-hidden="true"
-                      className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#16a34a] dark:bg-[#4ade80]"
-                    />
+                      className="mt-0.5 text-[13px] text-muted tabular-nums"
+                    >
+                      –
+                    </span>
                     <span>{item}</span>
                   </li>
                 ))}

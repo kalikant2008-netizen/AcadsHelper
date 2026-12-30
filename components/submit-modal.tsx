@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle2, Upload, X } from "lucide-react";
+import { Check, Upload, X } from "lucide-react";
+import { SegmentedTabs } from "@/components/segmented-tabs";
 import { submitResource, validatePdfFile } from "@/lib/archive-service";
 import type { Course, ExamType, Professor, VideoFormat } from "@/types/archive";
 
@@ -43,11 +44,8 @@ function isYouTubeUrl(value: string): boolean {
   }
 }
 
-const INPUT_CLASS =
-  "h-10 w-full rounded-lg border border-[#d1d5db] bg-white px-3 text-[14px] text-[#111827] placeholder:text-[#6b7280] focus:border-[#2563eb] focus:outline-none dark:border-[#334155] dark:bg-[#0b0f17] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:focus:border-[#60a5fa]";
-const LABEL_CLASS =
-  "block text-[13px] font-medium text-[#111827] dark:text-[#f3f4f6]";
-const ERROR_CLASS = "text-[12px] text-[#dc2626] dark:text-[#f87171]";
+const LABEL_CLASS = "block text-[13px] font-medium text-ink";
+const ERROR_CLASS = "text-[12.5px] text-danger";
 
 export function SubmitModal({
   open,
@@ -255,69 +253,70 @@ export function SubmitModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/25 p-4 backdrop-blur-[1px] dark:bg-black/60"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#221F1D]/28 p-4 backdrop-blur-sm dark:bg-black/55"
       role="dialog"
       aria-modal="true"
       aria-label="Submit a resource"
       onClick={handleClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#e5e7eb] bg-white shadow-[var(--shadow-popover)] dark:border-[#1f2937] dark:bg-[#111827]"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-hairline bg-card shadow-[var(--float-shadow)]"
         onClick={(event) => event.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[#e5e7eb] px-6 py-5 dark:border-[#1f2937]">
-          <div>
-            <h2 className="font-display text-[22px] leading-tight font-bold text-[#111827] dark:text-[#f3f4f6]">
+        <div className="flex items-start justify-between gap-4 border-b border-hairline px-6 py-5 sm:px-7">
+          <div className="space-y-1.5">
+            <span className="pill-badge pill-peach">Share with campus</span>
+            <h2 className="font-editorial text-[28px] leading-tight text-ink">
               Submit a resource
             </h2>
-            <p className="mt-1 text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
-              Share a past paper, playlist link, or revision notes with the
-              campus.
+            <p className="text-[13.5px] text-muted">
+              Contribute a past paper, playlist link, or revision notes.
             </p>
           </div>
           <button
             type="button"
             onClick={handleClose}
             aria-label="Close submit modal"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#e5e7eb] bg-white text-[#6b7280] transition-colors hover:bg-[#f8fafc] hover:text-[#111827] dark:border-[#1f2937] dark:bg-[#0b0f17] dark:text-[#9ca3af] dark:hover:bg-[#1f2937] dark:hover:text-[#f3f4f6]"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline text-muted transition-colors hover:bg-surface hover:text-ink"
           >
             <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
 
-        <div className="px-6 py-5">
+        <div className="px-6 py-5 sm:px-7 sm:py-6">
           {submittedSummary ? (
-            <div className="space-y-4">
-              <div className="flex items-start gap-3 rounded-xl border border-[#e5e7eb] bg-[#f8fafc] p-4 dark:border-[#1f2937] dark:bg-[#0b0f17]">
-                <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#16a34a] dark:text-[#4ade80]"
-                  strokeWidth={1.75}
-                />
-                <div className="space-y-1">
-                  <p className="text-[14px] font-semibold text-[#111827] dark:text-[#f3f4f6]">
+            <div className="space-y-5">
+              <div className="flex items-start gap-3 rounded-2xl bg-surface p-5">
+                <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-canvas">
+                  <Check className="h-3.5 w-3.5" strokeWidth={2.25} />
+                </span>
+                <div className="space-y-1.5">
+                  <p className="font-editorial text-[22px] leading-snug text-ink">
                     Thanks for contributing
                   </p>
-                  <p className="text-[13px] text-[#4b5563] dark:text-[#cbd5e1]">
+                  <p className="text-[14px] leading-relaxed text-body">
                     {submittedSummary}
                   </p>
-                  <p className="text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
-                    Status: Pending approval
-                  </p>
+                  <div className="pt-1">
+                    <span className="pill-badge pill-amber">
+                      Pending approval
+                    </span>
+                  </div>
                 </div>
               </div>
-              <div className="flex items-center justify-end gap-2">
+              <div className="flex items-center justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="h-9 rounded-lg border border-[#d1d5db] bg-white px-4 text-[13px] font-medium text-[#111827] transition-colors hover:bg-[#f8fafc] dark:border-[#334155] dark:bg-[#0b0f17] dark:text-[#f3f4f6] dark:hover:bg-[#1f2937]"
+                  className="btn-glass h-10 px-5 text-[13.5px]"
                 >
                   Submit another
                 </button>
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="h-9 rounded-lg bg-[#2563eb] px-5 text-[13px] font-medium text-white transition-colors hover:bg-[#1d4ed8]"
+                  className="btn-coral h-10 px-6 text-[13.5px]"
                 >
                   Done
                 </button>
@@ -325,35 +324,20 @@ export function SubmitModal({
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              {/* Resource Type Tabs */}
-              <div
-                className="flex flex-wrap gap-2"
-                role="tablist"
-                aria-label="Resource type"
-              >
-                {RESOURCE_TABS.map((tab) => {
-                  const active = kind === tab.value;
-                  return (
-                    <button
-                      key={tab.value}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => switchKind(tab.value)}
-                      className={`h-9 rounded-lg border px-3.5 text-[13px] transition-colors ${
-                        active
-                          ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8] dark:border-[#3b82f6] dark:bg-[#172554] dark:text-[#93c5fd]"
-                          : "border-[#e5e7eb] bg-white text-[#4b5563] hover:bg-[#f8fafc] hover:text-[#111827] dark:border-[#1f2937] dark:bg-[#0b0f17] dark:text-[#cbd5e1] dark:hover:bg-[#1f2937] dark:hover:text-[#f3f4f6]"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
+              {/* Resource Type Pill Switcher */}
+              <div className="pb-1">
+                <SegmentedTabs
+                  layoutId="submit-resource-kind-pill"
+                  role="tablist"
+                  ariaLabel="Resource type"
+                  options={RESOURCE_TABS}
+                  value={kind}
+                  onChange={switchKind}
+                />
               </div>
 
               {/* Course */}
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label htmlFor="submit-course" className={LABEL_CLASS}>
                   Course
                 </label>
@@ -361,7 +345,7 @@ export function SubmitModal({
                   id="submit-course"
                   value={courseCode}
                   onChange={(event) => setCourseCode(event.target.value)}
-                  className={INPUT_CLASS}
+                  className="soft-input"
                 >
                   {courses.map((course) => (
                     <option key={course.id} value={course.code}>
@@ -377,7 +361,7 @@ export function SubmitModal({
               {/* PYQ fields */}
               {kind === "PYQ" && (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <label htmlFor="submit-professor" className={LABEL_CLASS}>
                       Professor
                     </label>
@@ -387,8 +371,8 @@ export function SubmitModal({
                       list="professor-datalist"
                       value={professorName}
                       onChange={(event) => setProfessorName(event.target.value)}
-                      placeholder="e.g. Prof. Meera Nair"
-                      className={INPUT_CLASS}
+                      placeholder="e.g. Dr. Bhupendra Gupta"
+                      className="soft-input"
                     />
                     <datalist id="professor-datalist">
                       {professorOptions.map((name) => (
@@ -400,8 +384,8 @@ export function SubmitModal({
                     )}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="space-y-1">
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="space-y-1.5">
                       <label htmlFor="submit-year" className={LABEL_CLASS}>
                         Year
                       </label>
@@ -411,14 +395,14 @@ export function SubmitModal({
                         value={year}
                         onChange={(event) => setYear(event.target.value)}
                         placeholder="2025"
-                        className={INPUT_CLASS}
+                        className="soft-input"
                       />
                       {errors.year && (
                         <p className={ERROR_CLASS}>{errors.year}</p>
                       )}
                     </div>
 
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       <label htmlFor="submit-exam-type" className={LABEL_CLASS}>
                         Exam
                       </label>
@@ -428,7 +412,7 @@ export function SubmitModal({
                         onChange={(event) =>
                           setExamType(event.target.value as ExamType)
                         }
-                        className="h-10 w-full rounded-lg border border-[#d1d5db] bg-white px-2.5 text-[13px] text-[#111827] focus:border-[#2563eb] focus:outline-none dark:border-[#334155] dark:bg-[#0b0f17] dark:text-[#f3f4f6] dark:focus:border-[#60a5fa]"
+                        className="soft-input px-2.5"
                       >
                         <option value="END_SEM">End-Sem</option>
                         <option value="MID_SEM">Mid-Sem</option>
@@ -441,68 +425,64 @@ export function SubmitModal({
 
               {/* YouTube fields */}
               {kind === "YOUTUBE" && (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  <div className="space-y-1">
-                    <label htmlFor="submit-unit" className={LABEL_CLASS}>
-                      Unit no.
-                    </label>
-                    <input
-                      id="submit-unit"
-                      type="number"
-                      min={1}
-                      max={12}
-                      value={unitNumber}
-                      onChange={(event) => setUnitNumber(event.target.value)}
-                      className={INPUT_CLASS}
-                    />
-                    {errors.unitNumber && (
-                      <p className={ERROR_CLASS}>{errors.unitNumber}</p>
-                    )}
-                  </div>
-
-                  <div className="space-y-1 sm:col-span-2">
-                    <label htmlFor="submit-topic" className={LABEL_CLASS}>
-                      Topic title
-                    </label>
-                    <input
-                      id="submit-topic"
-                      type="text"
-                      value={topicTitle}
-                      onChange={(event) => setTopicTitle(event.target.value)}
-                      placeholder="e.g. Functional Dependencies & BCNF"
-                      className={INPUT_CLASS}
-                    />
-                    {errors.topicTitle && (
-                      <p className={ERROR_CLASS}>{errors.topicTitle}</p>
-                    )}
-                  </div>
-
-                  <div className="space-y-1 sm:col-span-3">
-                    <span className={LABEL_CLASS}>Format</span>
-                    <div className="flex gap-2">
-                      {(["ONE_SHOT", "PLAYLIST"] as const).map((fmt) => (
-                        <button
-                          key={fmt}
-                          type="button"
-                          onClick={() => setVideoFormat(fmt)}
-                          className={`h-9 rounded-lg border px-3.5 text-[13px] transition-colors ${
-                            videoFormat === fmt
-                              ? "border-[#2563eb] bg-[#eff6ff] font-medium text-[#1d4ed8] dark:border-[#3b82f6] dark:bg-[#172554] dark:text-[#93c5fd]"
-                              : "border-[#e5e7eb] bg-white text-[#4b5563] hover:bg-[#f8fafc] dark:border-[#1f2937] dark:bg-[#0b0f17] dark:text-[#cbd5e1] dark:hover:bg-[#1f2937]"
-                          }`}
-                        >
-                          {fmt === "ONE_SHOT" ? "One-Shot" : "Playlist"}
-                        </button>
-                      ))}
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <div className="space-y-1.5">
+                      <label htmlFor="submit-unit" className={LABEL_CLASS}>
+                        Unit no.
+                      </label>
+                      <input
+                        id="submit-unit"
+                        type="number"
+                        min={1}
+                        max={12}
+                        value={unitNumber}
+                        onChange={(event) => setUnitNumber(event.target.value)}
+                        className="soft-input"
+                      />
+                      {errors.unitNumber && (
+                        <p className={ERROR_CLASS}>{errors.unitNumber}</p>
+                      )}
                     </div>
+
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <label htmlFor="submit-topic" className={LABEL_CLASS}>
+                        Topic title
+                      </label>
+                      <input
+                        id="submit-topic"
+                        type="text"
+                        value={topicTitle}
+                        onChange={(event) => setTopicTitle(event.target.value)}
+                        placeholder="e.g. Probability distributions"
+                        className="soft-input"
+                      />
+                      {errors.topicTitle && (
+                        <p className={ERROR_CLASS}>{errors.topicTitle}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <span className={LABEL_CLASS}>Format</span>
+                    <SegmentedTabs
+                      layoutId="submit-video-format-pill"
+                      ariaLabel="Video format"
+                      options={[
+                        { value: "ONE_SHOT" as VideoFormat, label: "One-Shot" },
+                        { value: "PLAYLIST" as VideoFormat, label: "Playlist" },
+                      ]}
+                      value={videoFormat}
+                      onChange={setVideoFormat}
+                    />
                   </div>
                 </div>
               )}
 
-              {/* Topper Notes fields */}
+              {/* Notes fields */}
               {kind === "NOTES" && (
                 <>
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <label htmlFor="submit-title" className={LABEL_CLASS}>
                       Playbook title
                     </label>
@@ -512,7 +492,7 @@ export function SubmitModal({
                       value={title}
                       onChange={(event) => setTitle(event.target.value)}
                       placeholder="e.g. End-Sem Revision Notes & Numericals"
-                      className={INPUT_CLASS}
+                      className="soft-input"
                     />
                     {errors.title && (
                       <p className={ERROR_CLASS}>{errors.title}</p>
@@ -520,7 +500,7 @@ export function SubmitModal({
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       <label htmlFor="submit-author" className={LABEL_CLASS}>
                         Author name
                       </label>
@@ -530,14 +510,14 @@ export function SubmitModal({
                         value={authorName}
                         onChange={(event) => setAuthorName(event.target.value)}
                         placeholder="e.g. Aarav Mehta"
-                        className={INPUT_CLASS}
+                        className="soft-input"
                       />
                       {errors.authorName && (
                         <p className={ERROR_CLASS}>{errors.authorName}</p>
                       )}
                     </div>
 
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       <label htmlFor="submit-batch" className={LABEL_CLASS}>
                         Batch
                       </label>
@@ -547,7 +527,7 @@ export function SubmitModal({
                         value={batch}
                         onChange={(event) => setBatch(event.target.value)}
                         placeholder="Batch '27"
-                        className={INPUT_CLASS}
+                        className="soft-input"
                       />
                     </div>
                   </div>
@@ -556,25 +536,25 @@ export function SubmitModal({
 
               {/* Optional PDF upload (PYQ & Notes) */}
               {kind !== "YOUTUBE" && (
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <label htmlFor="submit-pdf-file" className={LABEL_CLASS}>
                     Attach PDF (optional if link provided)
                   </label>
                   <label
                     htmlFor="submit-pdf-file"
-                    className="flex h-10 cursor-pointer items-center justify-between gap-2 rounded-lg border border-dashed border-[#d1d5db] bg-[#f8fafc] px-3 text-[13px] text-[#4b5563] transition-colors hover:border-[#2563eb] dark:border-[#334155] dark:bg-[#0b0f17] dark:text-[#cbd5e1] dark:hover:border-[#60a5fa]"
+                    className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-dashed border-[var(--hairline-strong)] bg-surface/65 px-4 py-2.5 text-[13.5px] text-body transition-colors hover:border-ink"
                   >
                     <span className="flex min-w-0 items-center gap-2 truncate">
                       <Upload
-                        className="h-4 w-4 shrink-0 text-[#6b7280] dark:text-[#9ca3af]"
+                        className="h-4 w-4 shrink-0 text-muted"
                         strokeWidth={1.75}
                       />
                       <span className="truncate">
-                        {pdfFile ? pdfFile.name : "Choose a PDF file..."}
+                        {pdfFile ? pdfFile.name : "Choose a PDF (max 15 MB)..."}
                       </span>
                     </span>
                     {pdfFile && (
-                      <span className="shrink-0 text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
+                      <span className="shrink-0 text-[12px] text-muted tabular-nums">
                         {(pdfFile.size / 1024).toFixed(0)} KB
                       </span>
                     )}
@@ -602,11 +582,11 @@ export function SubmitModal({
               )}
 
               {/* Shared URL field */}
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label htmlFor="submit-url" className={LABEL_CLASS}>
                   {kind === "YOUTUBE"
                     ? "YouTube URL"
-                    : "PDF link (Drive or direct, optional if file attached)"}
+                    : "PDF link (optional if file attached)"}
                 </label>
                 <input
                   id="submit-url"
@@ -618,7 +598,7 @@ export function SubmitModal({
                       ? "https://www.youtube.com/watch?v=..."
                       : "https://drive.google.com/file/d/..."
                   }
-                  className={INPUT_CLASS}
+                  className="soft-input"
                 />
                 {errors.resourceUrl && (
                   <p className={ERROR_CLASS}>{errors.resourceUrl}</p>
@@ -627,7 +607,7 @@ export function SubmitModal({
 
               {/* Tips textarea for Notes */}
               {kind === "NOTES" && (
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <label htmlFor="submit-tips" className={LABEL_CLASS}>
                     Key exam tips (one per line)
                   </label>
@@ -637,7 +617,7 @@ export function SubmitModal({
                     value={tipsText}
                     onChange={(event) => setTipsText(event.target.value)}
                     placeholder="Prof. repeats numericals from Tutorial Sheet 4..."
-                    className="w-full rounded-lg border border-[#d1d5db] bg-white px-3 py-2 text-[14px] text-[#111827] placeholder:text-[#6b7280] focus:border-[#2563eb] focus:outline-none dark:border-[#334155] dark:bg-[#0b0f17] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:focus:border-[#60a5fa]"
+                    className="soft-input"
                   />
                   {errors.tipsText && (
                     <p className={ERROR_CLASS}>{errors.tipsText}</p>
@@ -646,25 +626,25 @@ export function SubmitModal({
               )}
 
               {submitError && (
-                <div className="rounded-lg border border-[#dc2626]/30 bg-[#dc2626]/5 px-3 py-2 text-[13px] text-[#dc2626] dark:border-[#f87171]/30 dark:bg-[#7f1d1d]/25 dark:text-[#fca5a5]">
+                <div className="rounded-2xl border border-danger/30 bg-danger/5 px-4 py-3 text-[13px] text-danger">
                   {submitError}
                 </div>
               )}
 
               {/* Actions */}
-              <div className="flex items-center justify-end gap-2 border-t border-[#e5e7eb] pt-4 dark:border-[#1f2937]">
+              <div className="flex items-center justify-end gap-2.5 border-t border-hairline pt-4">
                 <button
                   type="button"
                   onClick={handleClose}
                   disabled={submitting}
-                  className="h-9 rounded-lg border border-[#d1d5db] bg-white px-4 text-[13px] font-medium text-[#111827] transition-colors hover:bg-[#f8fafc] disabled:opacity-60 dark:border-[#334155] dark:bg-[#0b0f17] dark:text-[#f3f4f6] dark:hover:bg-[#1f2937]"
+                  className="btn-glass h-10 px-5 text-[13.5px] disabled:opacity-60"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="h-9 rounded-lg bg-[#2563eb] px-5 text-[13px] font-medium text-white transition-colors hover:bg-[#1d4ed8] disabled:opacity-60"
+                  className="btn-coral h-10 px-6 text-[13.5px] disabled:opacity-60"
                 >
                   {submitting ? "Submitting..." : "Submit for review"}
                 </button>

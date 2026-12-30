@@ -25,24 +25,37 @@ export default async function PyqsPage() {
   );
 
   return (
-    <div className="mx-auto max-w-[1200px] space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-      <section className="space-y-2 border-b border-[#e5e7eb] pb-6 dark:border-[#1f2937]">
-        <h1 className="font-display text-[32px] leading-tight font-bold tracking-[-0.02em] text-[#111827] dark:text-[#f3f4f6]">
-          Past Papers
-        </h1>
-        <p className="text-[15px] text-[#4b5563] dark:text-[#cbd5e1]">
-          Search across every course by exam type, professor, and year.
-        </p>
+    <div className="bg-canvas pb-20">
+      <section className="page-soft-header pt-[108px] pb-8 sm:pt-[124px] sm:pb-10">
+        <div className="mx-auto max-w-[1120px] space-y-4 px-5 sm:px-8">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="pill-badge pill-violet">Past papers</span>
+            <span className="pill-badge pill-neutral">
+              {papers.length} {papers.length === 1 ? "paper" : "papers"} indexed
+            </span>
+          </div>
+          <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+            <h1 className="font-editorial text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.08] tracking-[-0.025em] text-ink">
+              Past Papers
+            </h1>
+            <p className="max-w-[48ch] text-[15px] leading-[1.6] text-body">
+              Filter every approved Mid-Sem, End-Sem, and Quiz PDF by course,
+              professor, and year.
+            </p>
+          </div>
+        </div>
       </section>
 
-      <PyqExplorer
-        papers={papers}
-        professors={professors}
-        years={years}
-        courses={courses}
-        showCourseFilter
-        showCourseCode
-      />
+      <div className="mx-auto max-w-[1120px] px-5 pt-4 sm:px-8">
+        <PyqExplorer
+          papers={papers}
+          professors={professors}
+          years={years}
+          courses={courses}
+          showCourseFilter
+          showCourseCode
+        />
+      </div>
     </div>
   );
 }

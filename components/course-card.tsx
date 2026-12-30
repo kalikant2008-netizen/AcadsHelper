@@ -5,6 +5,14 @@ import { ArrowRight } from "lucide-react";
 import { PinCourseButton } from "@/components/pin-course-button";
 import type { CourseWithCounts } from "@/types/archive";
 
+function formatLtp(ltp: string): string {
+  const parts = ltp.split("-").map((p) => p.trim());
+  if (parts.length >= 2) {
+    return `${parts[0]}·${parts[1]}${parts[2] ? `·${parts[2]}` : ""}`;
+  }
+  return ltp;
+}
+
 interface CourseCardProps {
   course: CourseWithCounts;
   activeBranch?: string;
@@ -24,32 +32,27 @@ export function CourseCard({
     ? `/courses/${course.code}?branch=${encodeURIComponent(activeBranch!)}`
     : `/courses/${course.code}`;
 
-  const resourceSummary = [
-    `${paperCount} ${paperCount === 1 ? "paper" : "papers"}`,
-    `${course.chapterCount} ${course.chapterCount === 1 ? "unit" : "units"}`,
-  ].join(" · ");
-
-  const metaSummary = [
-    course.code,
-    `${course.credits} credits`,
-    course.category,
-    ...course.branches,
-  ].join(" · ");
-
   return (
     <article
       id={course.code.toLowerCase()}
-      className={`group flex flex-col justify-between rounded-xl border border-[#e5e7eb] bg-white transition-colors hover:border-[#d1d5db] hover:bg-[#f8fafc]/60 dark:border-[#1f2937] dark:bg-[#111827] dark:hover:border-[#334155] dark:hover:bg-[#161e2e] ${
-        compact ? "p-4" : "p-5"
+      className={`soft-card soft-card-hover group flex h-full flex-col justify-between ${
+        compact ? "p-5" : "p-6"
       }`}
     >
       <div className="flex items-start justify-between gap-3">
-        <Link href={courseHref} className="min-w-0 flex-1">
-          <h3 className="font-sans text-[16px] leading-snug font-semibold text-[#111827] transition-colors group-hover:text-[#2563eb] dark:text-[#f3f4f6] dark:group-hover:text-[#60a5fa]">
+        <Link href={courseHref} className="min-w-0 flex-1 space-y-2.5">
+          <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-muted tabular-nums">
+            <span className="pill-badge pill-neutral">{course.code}</span>
+            <span>
+              {course.credits} credits · L·T {formatLtp(course.ltp)} · Sem{" "}
+              {course.semester}
+            </span>
+          </div>
+          <h3 className="font-editorial text-[24px] leading-[1.2] tracking-[-0.015em] text-ink">
             {course.title}
           </h3>
-          <p className="mt-1 text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
-            {metaSummary}
+          <p className="text-[13.5px] text-muted">
+            {course.category} · {course.branches.join(", ")}
           </p>
         </Link>
 
@@ -61,17 +64,24 @@ export function CourseCard({
       </div>
 
       <div
-        className={`flex items-center justify-between gap-3 border-t border-[#e5e7eb] dark:border-[#1f2937] ${
-          compact ? "mt-3 pt-2.5" : "mt-4 pt-3"
+        className={`flex flex-wrap items-center justify-between gap-3 border-t border-hairline ${
+          compact ? "mt-4 pt-3.5" : "mt-5 pt-4"
         }`}
       >
-        <p className="text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
-          {resourceSummary}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="pill-badge pill-amber">
+            {paperCount} {paperCount === 1 ? "paper" : "papers"}
+          </span>
+          <span className="pill-badge pill-teal">
+            {course.chapterCount}{" "}
+            {course.chapterCount === 1 ? "unit" : "units"}
+          </span>
+        </div>
+
         <Link
           href={courseHref}
           aria-label={`Open ${course.code} ${course.title}`}
-          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#4b5563] transition-colors group-hover:text-[#2563eb] dark:text-[#9ca3af] dark:group-hover:text-[#60a5fa]"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-ink"
         >
           <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
         </Link>
